@@ -35,7 +35,7 @@ export function createSim(design) {
       return hit ? "LOW (scan)" : "HIGH";
     }
     if (e.ref === "MUX") {
-      if (e.signal.startsWith("S")) return "select";
+      if (/^S\d$/.test(e.signal)) return "select";
       const chans = design.assignment.mux.channels.filter((c) => `SIG${c.mux}` === e.signal);
       return chans.map((c) => counts(c.ref)).join(" ");
     }
