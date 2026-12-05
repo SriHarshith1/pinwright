@@ -9,7 +9,7 @@ const clone = (d) => structuredClone(d);
 const kinds = (findings) => [...new Set(findings.map((f) => f.check))].sort();
 
 for (const text of ["leverless controller with 4 macro buttons", "a 60 percent keyboard", "macropad with 20 hall keys and a knob",
-  "plant monitor with 3 soil sensors and a relay", "parking sensor with an ultrasonic sensor and a 10 led strip", "battery motion alarm with a buzzer and an led"]) {
+  "plant monitor with 3 soil sensors and a relay", "parking sensor with an ultrasonic sensor and a 10 led strip", "battery motion alarm with a buzzer and an led", "temperature logger with an sd card and an oled"]) {
   test(`clean boards pass every check: ${text}`, () => {
     for (const d of designs(text)) assert.deepEqual(checkBoard(d), [], `${d.label} ${d.mcu}`);
   });

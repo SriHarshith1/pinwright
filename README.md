@@ -65,6 +65,20 @@ npm run eval -- --provider ollama --model qwen3
 
 Results go to `evals/results/` as JSON (with transcripts) and a markdown table.
 
+### Board evals
+
+`npm run eval:board` checks that each board works, with no LLM. It builds boards from the 20 cases, 10 templates
+and random specs (`--random 300 --seed 1`), and checks every variant:
+
+- **Stimulus:** press each button, press direction pairs, sweep each analog part, switch each output, turn each encoder.
+- **Oracle:** sources that must agree. The netlist is traced by pads (never by net names). The firmware is parsed
+  as text. The simulator must move the same MCU pin that the copper reaches.
+- **Checks:** wiring and pin capability, matrix diodes and their direction, mux channels, firmware `#define`s,
+  unique keys, scan rows and columns, SOCD rules, HID reports, analog sweeps 0 to max, quadrature steps.
+
+`test/board-eval.test.js` plants bugs (a swapped wire, a reversed diode, a duplicate key, missing SOCD,
+a pin map that disagrees with the copper) and proves the checker catches each one.
+
 ## Catalog
 
 - **MCUs:** RP2040 (Pico), ESP32-S3 (DevKitC-1), ESP32-C3 (SuperMini), ATmega32U4 (Pro Micro)

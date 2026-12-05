@@ -57,7 +57,8 @@ export function checkBoard(design) {
     else if (pins.size > 1) add("wiring", e.ref, `${e.ref}.${e.signal} touches more than one MCU pin: ${[...pins].join(", ")}`);
     const caps = pinAtPad.get(String(mcu.pins.find((p) => p.name === e.pin)?.pad))?.caps ?? [];
     const busOk = (e.cap === "i2c" || e.cap === "spi") && Object.values(mcu[e.cap]).includes(e.pin);
-    if (!busOk && !caps.includes(e.cap)) add("wiring", e.ref, `${e.pin} cannot do ${e.cap} for ${e.ref}.${e.signal}`);
+    const need = e.cap === "cs" ? "gpio" : e.cap; // chip-select is a plain GPIO
+    if (!busOk && !caps.includes(need)) add("wiring", e.ref, `${e.pin} cannot do ${e.cap} for ${e.ref}.${e.signal}`);
   }
   const inMatrix = new Set(assignment.matrix?.cells.map((c) => c.ref) ?? []);
   const inMux = new Set(assignment.mux?.channels.map((c) => c.ref) ?? []);
