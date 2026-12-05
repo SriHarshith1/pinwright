@@ -71,3 +71,14 @@ test("SPI parts share the bus and each gets its own CS", () => {
   assert.equal(new Set(cs).size, 2);
   assert.deepEqual([...new Set(a.entries.filter((e) => e.signal === "SCK").map((e) => e.pin))], ["GP18"]);
 });
+
+test("fix: GPIO shortage reason counts the pins left before plain GPIO", () => {
+  const a = assign("esp32c3", { blocks: [{ part: "relay", count: 20 }] });
+  assert.doesNotMatch(a.reason, /\b0 left/);
+  assert.match(a.reason, /need 20, 11 left/);
+});
+
+test("fix: ESP32-C3 SPI does not use strap pin GPIO2", () => {
+  const a = assign("esp32c3", { blocks: [{ part: "microsd", count: 1 }] });
+  assert.ok(!a.entries.some((e) => e.pin === "GPIO2"));
+});

@@ -19,13 +19,16 @@ const pick = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
 
 export function normalizeSpec(raw = {}) {
   const blocks = [];
+  const capped = [];
   const unsupported = [...(Array.isArray(raw.unsupported) ? raw.unsupported.map(String) : [])];
   for (const b of Array.isArray(raw.blocks) ? raw.blocks : []) {
     if (!PARTS[b?.part]) {
       if (b?.part) unsupported.push(String(b.part));
       continue;
     }
-    const n = Math.min(64, Math.max(1, Math.round(Number(b.count) || 1)));
+    const asked = Math.max(1, Math.round(Number(b.count) || 1));
+    const n = Math.min(64, asked);
+    if (asked > 64) capped.push(`${PARTS[b.part].label}: you asked for ${asked}, the limit is 64 per part, so the board has 64.`);
     const same = blocks.find((x) => x.part === b.part);
     if (same) {
       same.count = Math.min(64, same.count + n);
@@ -40,7 +43,7 @@ export function normalizeSpec(raw = {}) {
     wireless: pick(raw.wireless, ["none", "wifi", "ble"], "none"),
     usbHid,
     socd: usbHid ? pick(raw.socd, ["none", "neutral", "last_win"], "none") : "none",
-    assumptions: Array.isArray(raw.assumptions) ? raw.assumptions.map(String) : [],
+    assumptions: [...new Set([...(Array.isArray(raw.assumptions) ? raw.assumptions.map(String) : []), ...capped])],
     unsupported: [...new Set(unsupported)],
   };
 }
@@ -107,7 +110,11 @@ export function parseOffline(text) {
   const words = t.split(/[^a-z0-9-]+/).filter(Boolean);
   let prevPart = null;
   words.forEach((w, i) => {
-    const part = Object.keys(SYNONYMS).find((p) => SYNONYMS[p].test(w));
+    let part = Object.keys(SYNONYMS).find((p) => SYNONYMS[p].test(w));
+    const next = words[i + 1] ?? "";
+    // Compound nouns name one part: "hall keys", "led strip", "led neopixel".
+    if (part === "led" && SYNONYMS.rgb_strip.test(next)) part = "rgb_strip";
+    if (part === "hall_key" && SYNONYMS.button.test(next)) words[i + 1] = "hall";
     if (!part) { prevPart = null; return; }
     if (part === prevPart) return; // "macro buttons", "oled screen": one mention
     prevPart = part;

@@ -60,7 +60,14 @@ export async function runTurn({ messages = [], lastSpec = null }, { queryFn = cl
   const asks = messages.slice(lastSpecAt + 1).filter((m) => m.role === "agent" && m.kind === "ask").length;
   const userTexts = messages.filter((m) => m.role === "user" && m.text !== DESIGN_NOW).map((m) => m.text);
   const force = messages.at(-1)?.text === DESIGN_NOW || asks >= MAX_QUESTIONS;
-  const offline = (note) => ({ action: "spec", spec: parseOffline(userTexts.join(". ")), source: "offline", note });
+  const offline = (note) => {
+    if (!lastSpec) return { action: "spec", spec: parseOffline(userTexts.join(". ")), source: "offline", note };
+    // Editing an existing board: keep it, and add only the parts the newest message names.
+    const added = parseOffline(userTexts.at(-1) ?? "");
+    const spec = normalizeSpec({ ...lastSpec, blocks: [...lastSpec.blocks, ...added.blocks.filter((b) => b.part !== "battery" || lastSpec.power !== "battery")],
+      power: added.power === "battery" ? "battery" : lastSpec.power, wireless: added.wireless !== "none" ? added.wireless : lastSpec.wireless });
+    return { action: "spec", spec, source: "offline", note: `${note} The offline parser can only add parts to the current board.` };
+  };
 
   const prompt = [
     messages.map((m) => `${m.role === "user" ? "User" : "Agent"}: ${m.text}`).join("\n"),

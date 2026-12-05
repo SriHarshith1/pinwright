@@ -19,7 +19,7 @@ export function createChat({ send, onChange = () => {} }) {
         state.unmet = res.unmet ?? null;
         state.note = res.note ?? null;
         state.source = res.source;
-        state.sourceNote = res.note && res.source === "offline" ? res.note : null;
+        state.sourceNote = res.sourceNote ?? null;
         const n = state.designs.length;
         state.messages.push({
           role: "agent", kind: "spec",

@@ -3,7 +3,6 @@
 import { MCUS, PARTS } from "../src/catalog.js";
 import { buttonNames } from "../src/names.js";
 
-const HID_CODE = (ch) => (/[a-z]/.test(ch) ? 0x04 + ch.charCodeAt(0) - 97 : ch === "0" ? 0x27 : 0x1e + Number(ch) - 1);
 const hex = (n) => `0x${n.toString(16).toUpperCase()}`;
 const QUAD = [["LOW", "LOW"], ["HIGH", "LOW"], ["HIGH", "HIGH"], ["LOW", "HIGH"]];
 
@@ -92,13 +91,14 @@ export function createSim(design) {
       if (!design.spec.usbHid) return null;
       let down = names.filter((b) => state.get(b.ref).pressed);
       if (design.spec.socd !== "none") {
-        const left = down.find((b) => b.name === "LEFT"), right = down.find((b) => b.name === "RIGHT");
-        if (left && right) {
-          const keep = design.spec.socd === "last_win" ? (order.indexOf(left.ref) > order.indexOf(right.ref) ? left : right) : null;
-          down = down.filter((b) => (b !== left && b !== right) || b === keep);
+        for (const [x, y] of [["LEFT", "RIGHT"], ["DOWN", "UP"]]) {
+          const a = down.find((b) => b.name === x), b2 = down.find((b) => b.name === y);
+          if (!a || !b2) continue;
+          const keep = design.spec.socd === "last_win" ? (order.indexOf(a.ref) > order.indexOf(b2.ref) ? a : b2) : null;
+          down = down.filter((b) => (b !== a && b !== b2) || b === keep);
         }
       }
-      const keys = down.slice(0, 6).map((b) => HID_CODE(b.key));
+      const keys = down.slice(0, 6).map((b) => b.hid);
       return { buttons: down.map((b) => b.name), report: [0, 0, ...keys, ...Array(6 - keys.length).fill(0)] };
     },
   };

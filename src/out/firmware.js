@@ -6,6 +6,9 @@ const BUS = { SDA: "I2C_SDA", SCL: "I2C_SCL", SCK: "SPI_SCK", MOSI: "SPI_MOSI", 
 
 export const arduinoPin = (name) => (/^A\d+$/.test(name) ? name : name.replace(/^\D+/, ""));
 
+// The value a #define gets: Pro Micro analog pins use their analogRead() channel name (D4 -> A6).
+export const pinLabel = (mcu, e) => (e.cap === "adc" && mcu.adcAlias?.[e.pin]) || arduinoPin(e.pin);
+
 export function defineName(e) {
   if ((e.cap === "i2c" || e.cap === "spi") && BUS[e.signal]) return BUS[e.signal];
   if (e.ref === "MATRIX") return e.signal;
@@ -23,7 +26,7 @@ export function toArduino(design) {
   const inc = [], glob = [], setup = ["  Serial.begin(115200);"], loop = [];
 
   const defines = new Map();
-  for (const e of assignment.entries) defines.set(defineName(e), arduinoPin(e.pin));
+  for (const e of assignment.entries) defines.set(defineName(e), pinLabel(mcu, e));
 
   // I2C / SPI
   if (assignment.entries.some((e) => e.cap === "i2c")) {
@@ -101,8 +104,13 @@ export function toArduino(design) {
   // Buttons: read into pressed[], optional SOCD, optional USB keyboard
   const names = buttonNames(design);
   if (names.length) {
-    glob.push(`const int BUTTONS = ${names.length};`, "bool pressed[BUTTONS];", "bool sent[BUTTONS];",
-      `const char KEYS[BUTTONS] = { ${names.map((b) => `'${b.key}'`).join(", ")} };  // ${names.map((b) => `${b.ref}=${b.name}`).join(" ")}`);
+    glob.push(`const int BUTTONS = ${names.length};`, "bool pressed[BUTTONS];", "bool wasPressed[BUTTONS];", "bool sent[BUTTONS];",
+      "unsigned long pressedAt[BUTTONS];  // time of the newest press, for SOCD",
+      `const uint8_t KEYS[BUTTONS] = { ${names.map((b) => `0x${b.code.toString(16)}`).join(", ")} };`,
+      `// ${names.map((b) => `${b.ref}=${b.name}:${b.key}`).join(" ")}`,
+      "void markEdges() {",
+      "  for (int i = 0; i < BUTTONS; i++) { if (pressed[i] && !wasPressed[i]) pressedAt[i] = micros(); wasPressed[i] = pressed[i]; }",
+      "}");
     const m = assignment.matrix;
     if (m) {
       for (let r = 0; r < m.rows; r++) setup.push(`  pinMode(ROW${r}, OUTPUT); digitalWrite(ROW${r}, HIGH);`);
@@ -119,16 +127,14 @@ export function toArduino(design) {
       names.forEach((b) => setup.push(`  pinMode(${b.ref}_SW, INPUT_PULLUP);`));
       glob.push("void readButtons() {", ...names.map((b, i) => `  pressed[${i}] = !digitalRead(${b.ref}_SW);  // ${b.name}`), "}");
     }
-    loop.unshift("  readButtons();");
+    loop.unshift("  readButtons();", "  markEdges();");
     if (spec.socd !== "none") {
       glob.push(`// SOCD cleaning (${spec.socd}): opposite directions never reach the host together.`,
-        "int lastHorizontal = 0;  // 0 = LEFT, 2 = RIGHT",
         "void socd(int a, int b) {",
-        "  if (pressed[a] && pressed[b]) {",
-        spec.socd === "neutral" ? "    pressed[a] = pressed[b] = false;" : "    if (lastHorizontal == a) pressed[b] = false; else pressed[a] = false;",
-        "  } else if (pressed[a]) lastHorizontal = a; else if (pressed[b]) lastHorizontal = b;",
+        "  if (!(pressed[a] && pressed[b])) return;",
+        spec.socd === "neutral" ? "  pressed[a] = pressed[b] = false;" : "  if (pressedAt[a] > pressedAt[b]) pressed[b] = false; else pressed[a] = false;  // newest press wins",
         "}");
-      loop.splice(1, 0, "  socd(0, 2);  // LEFT + RIGHT");
+      loop.splice(2, 0, "  socd(0, 2);  // LEFT + RIGHT", "  socd(1, 3);  // DOWN + UP");
     }
     if (spec.usbHid) {
       if (mcu.id === "esp32s3") { inc.push('#include "USB.h"', '#include "USBHIDKeyboard.h"'); glob.push("USBHIDKeyboard Keyboard;"); setup.push("  Keyboard.begin(); USB.begin();"); }

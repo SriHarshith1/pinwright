@@ -58,3 +58,9 @@ test("empty text sends nothing", async () => {
   assert.equal(await chat.submit("   "), false);
   assert.equal(calls, 0);
 });
+
+test("fix: chat shows the server's sourceNote", async () => {
+  const chat = createChat({ send: async () => ({ ...SPEC_REPLY, source: "offline", sourceNote: "Claude unavailable" }) });
+  await chat.submit("x");
+  assert.equal(chat.state.sourceNote, "Claude unavailable");
+});

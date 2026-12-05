@@ -83,3 +83,10 @@ test("encoder turns walk the quadrature code", () => {
   for (let i = 0; i < 4; i++) { seen.push(row(sim, "ENC1", "A").value + row(sim, "ENC1", "B").value); sim.turn("ENC1", 1); }
   assert.deepEqual(seen, ["LOWLOW", "HIGHLOW", "HIGHHIGH", "LOWHIGH"]);
 });
+
+test("fix: SOCD neutral also cancels UP + DOWN", () => {
+  const sim = createSim(design("leverless controller with 4 macro buttons", "rp2040"));
+  sim.press("SW2", true); // DOWN
+  sim.press("SW4", true); // UP
+  assert.deepEqual(sim.hid().buttons, []);
+});

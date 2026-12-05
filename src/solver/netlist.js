@@ -64,7 +64,7 @@ export function buildNetlist(mcu, spec, instances, assignment) {
     const def = PARTS[inst.part];
     parts.push({ ref: inst.ref, part: inst.part, value: inst.units ? `${def.label} ×${inst.units}` : def.label, footprint: def.footprint });
     const pad = (name) => padOf(def, name);
-    const vcc = def.volts === 5 ? "VIN" : logic;
+    const vcc = def.volts === 5 && mcu.logicV < 5 ? "VIN" : logic; // on a 5 V board, VCC is 5 V; RAW is only the regulator input
 
     if (inst.part === "button") {
       const cell = cellOf.get(inst.ref);

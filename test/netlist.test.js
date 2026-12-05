@@ -38,8 +38,8 @@ test("LED goes through a 330R resistor", () => {
   const r = partsOf(nl, "resistor");
   assert.equal(r.length, 1);
   assert.equal(r[0].value, "330");
-  assert.equal(netOf(nl, r[0].ref, 2), netOf(nl, "D1", 1));
-  assert.equal(netOf(nl, "D1", 2), "GND");
+  assert.equal(netOf(nl, r[0].ref, 2), netOf(nl, "D1", 2)); // anode = pad 2
+  assert.equal(netOf(nl, "D1", 1), "GND");
 });
 
 test("one pair of 4.7k I2C pull-ups for any number of I2C parts", () => {
@@ -96,4 +96,15 @@ test("unused power rails are not emitted as one-pad nets", () => {
   const nl = build("rp2040", { blocks: [{ part: "button", count: 4 }] });
   assert.equal(nl.nets.find((n) => n.name === "VIN"), undefined);
   assert.equal(nl.nets.find((n) => n.name === "3V3"), undefined);
+});
+
+test("fix: 5 V parts on the Pro Micro take VCC (5V), not RAW", () => {
+  const nl = build("atmega32u4", { blocks: [{ part: "servo", count: 1 }] });
+  assert.equal(netOf(nl, "J1", 2), "5V");
+  assert.equal(netOf(nl, "U1", MCUS.atmega32u4.power.v3), "5V");
+});
+
+test("fix: LED cathode is the square pad 1", () => {
+  const nl = build("rp2040", { blocks: [{ part: "led", count: 1 }] });
+  assert.equal(netOf(nl, "D1", 1), "GND");
 });

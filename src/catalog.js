@@ -34,7 +34,7 @@ export const PARTS = Object.fromEntries([
     { footprint: "header_1x4", cost: 2.0, currentMa: 4, i2cAddrs: [0x68, 0x69], wokwi: { type: "wokwi-mpu6050" }, sim: slider(-90, 90, "°") }),
   part("oled", "OLED screen (SSD1306)", "output", "U", ["VCC", "GND", "SCL", "SDA"], I2C,
     { footprint: "header_1x4", cost: 3.0, currentMa: 20, i2cAddrs: [0x3c, 0x3d], wokwi: { type: "board-ssd1306" }, sim: { control: "output" } }),
-  part("led", "LED", "output", "D", ["A", "K"], [["A", "gpio"]],
+  part("led", "LED", "output", "D", ["K", "A"], [["A", "gpio"]],
     { footprint: "led_5mm", cost: 0.1, currentMa: 10, wokwi: { type: "wokwi-led" }, sim: { control: "output" } }),
   part("rgb_strip", "RGB LED strip (WS2812B)", "output", "J", ["VCC", "DIN", "GND"], [["DIN", "gpio"]],
     { footprint: "header_1x3", cost: 0.3, volts: 5, currentMa: 60, perUnitLeds: true, wokwi: { type: "wokwi-neopixel" }, sim: { control: "output" } }),
@@ -100,7 +100,7 @@ export const MCUS = {
     // GPIO8/9 left out (strap pins).
     pins: pins([["GPIO4", 4], ["GPIO3", 5], ["GPIO2", 6], ["GPIO1", 7], ["GPIO0", 8], ["GPIO21", 9], ["GPIO20", 10],
       ["GPIO10", 11], ["GPIO7", 14], ["GPIO6", 15], ["GPIO5", 16]], ["GPIO0", "GPIO1", "GPIO2", "GPIO3", "GPIO4"]),
-    i2c: { sda: "GPIO5", scl: "GPIO6" }, spi: { sck: "GPIO4", mosi: "GPIO7", miso: "GPIO2" },
+    i2c: { sda: "GPIO5", scl: "GPIO6" }, spi: { sck: "GPIO4", mosi: "GPIO7", miso: "GPIO10" }, // GPIO2 is a strap pin
     power: { gnd: [2], v3: 3, vin: 1 },
     wokwi: { type: "board-esp32-c3-devkitm-1", note: "Wokwi has no SuperMini; DevKitM-1 uses the same chip" },
   },
@@ -112,6 +112,8 @@ export const MCUS = {
       ["D9", 12], ["D10", 13], ["D16", 14], ["D14", 15], ["D15", 16], ["A0", 17], ["A1", 18], ["A2", 19], ["A3", 20]],
       ["A0", "A1", "A2", "A3", "D4", "D6", "D8", "D9", "D10"], ["D3", "D5", "D6", "D9", "D10"]),
     i2c: { sda: "D2", scl: "D3" }, spi: { sck: "D15", mosi: "D16", miso: "D14" },
+    // analogRead() channel names: D4 is A6, D6 is A7, ... Use A0-A3 first.
+    adcAlias: { D4: "A6", D6: "A7", D8: "A8", D9: "A9", D10: "A10" }, adcFirst: ["A0", "A1", "A2", "A3"],
     power: { gnd: [3, 4, 23], v3: 21, vin: 24 },
     wokwi: { type: "wokwi-arduino-nano", note: "Wokwi has no ATmega32U4 board; Nano (ATmega328P) is the nearest, USB HID will not run" },
   },

@@ -15,7 +15,9 @@ export function assignPins(mcu, spec, instances) {
   // Prefer pins without ADC so ADC pins stay available.
   const take = (cap) => {
     const ok = free.filter((p) => has(p, cap));
-    const pin = ok.find((p) => !has(p, "adc")) ?? ok[0];
+    const pin = cap === "adc"
+      ? ok.find((p) => mcu.adcFirst?.includes(p.name)) ?? ok[0]
+      : ok.find((p) => !has(p, "adc")) ?? ok[0];
     if (pin) free.splice(free.indexOf(pin), 1);
     return pin ?? null;
   };
@@ -27,7 +29,8 @@ export function assignPins(mcu, spec, instances) {
   const halls = instances.filter((i) => i.part === "hall_key");
   const capCount = (cap) => all.filter((s) => s.cap === cap && s.inst.part !== "button").length;
   const gpioNeed = capCount("gpio") + capCount("cs") + capCount("pwm") + buttons.length;
-  const noGpio = () => fail(`not enough GPIO (need ${gpioNeed}, ${free.length} left after buses and analog)`);
+  let gpioLeft = mcu.pins.length;
+  const noGpio = () => fail(`not enough GPIO (need ${gpioNeed}, ${gpioLeft} left after buses and analog)`);
 
   // 1. Buses: reserve the MCU's default pins once, share them across parts.
   const bus = {};
@@ -73,6 +76,7 @@ export function assignPins(mcu, spec, instances) {
     mux = { count, selectPins, adcPins, channels };
   }
 
+  gpioLeft = free.length;
   // 3. PWM, then 4. plain GPIO and chip selects.
   for (const cap of ["pwm", "gpio", "cs"]) {
     for (const s of all.filter((x) => x.cap === cap && x.inst.part !== "button")) {

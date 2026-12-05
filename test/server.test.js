@@ -50,3 +50,11 @@ test("bad requests get 400 and the server keeps running", async () => {
     assert.equal(root.headers.get("location"), "/public/");
   });
 });
+
+test("fix: the offline reason reaches the client as sourceNote", async () => {
+  const runTurn = async () => ({ action: "spec", spec: parseOffline("motion alarm"), source: "offline", note: "Claude unavailable" });
+  await withServer({ runTurn, solve }, async (base) => {
+    const body = await (await post(base, "/api/chat", JSON.stringify({ messages: [{ role: "user", text: "x" }] }))).json();
+    assert.equal(body.sourceNote, "Claude unavailable");
+  });
+});

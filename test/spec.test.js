@@ -62,3 +62,21 @@ test("nonsense gives zero blocks", () => assert.equal(parseOffline("asdf").block
 test("battery", () => assert.equal(parseOffline("battery powered motion alarm").power, "battery"));
 
 test("bluetooth", () => assert.equal(parseOffline("bluetooth macropad").wireless, "ble"));
+
+test("fix: the 64 cap is reported as an assumption", () => {
+  const s = normalizeSpec({ blocks: [{ part: "rgb_strip", count: 144 }] });
+  assert.equal(s.blocks[0].count, 64);
+  assert.ok(s.assumptions.some((a) => /144/.test(a) && /64/.test(a)));
+});
+
+test("fix: 'hall keys' is one part, not hall keys plus buttons", () => {
+  const s = parseOffline("40 hall keys with wifi");
+  assert.equal(count(s, "hall_key"), 40);
+  assert.equal(count(s, "button"), 0);
+});
+
+test("fix: 'led neopixel strip' is one strip, not LEDs plus a strip", () => {
+  const s = parseOffline("30 led neopixel strip");
+  assert.equal(count(s, "rgb_strip"), 30);
+  assert.equal(count(s, "led"), 0);
+});

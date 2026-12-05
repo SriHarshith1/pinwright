@@ -34,7 +34,7 @@ export function createApp({ runTurn, solve }) {
         const clean = messages.map((m) => ({ role: m?.role === "agent" ? "agent" : "user", text: String(m?.text ?? "").slice(0, 2000), kind: m?.kind }));
         const turn = await runTurn({ messages: clean, lastSpec: lastSpec ? normalizeSpec(lastSpec) : null });
         if (turn.action !== "spec") return send(res, 200, turn);
-        return send(res, 200, { ...turn, ...solve(turn.spec) });
+        return send(res, 200, { ...turn, ...solve(turn.spec), sourceNote: turn.note ?? null });
       }
       if (req.method === "POST" && req.url === "/api/solve") {
         const { spec } = await readJson(req);

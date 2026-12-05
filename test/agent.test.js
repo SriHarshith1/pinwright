@@ -75,3 +75,11 @@ test("the system prompt lists every catalog part", async () => {
   await runTurn({ messages: [user("x")] }, { queryFn: q });
   for (const id of ["button", "hall_key", "soil_moisture", "microsd", "battery"]) assert.match(q.calls[0].system, new RegExp(id));
 });
+
+test("fix: offline fallback on an edit keeps the current spec and adds new parts", async () => {
+  const lastSpec = { ...specReply.spec, blocks: [{ part: "buzzer", count: 1, purpose: "" }] };
+  const r = await runTurn({ messages: [user("motion alarm"), { role: "agent", text: "ok", kind: "spec" }, user("add an oled screen")], lastSpec },
+    { queryFn: fake(new Error("down")) });
+  assert.equal(r.source, "offline");
+  assert.deepEqual(r.spec.blocks.map((b) => b.part).sort(), ["buzzer", "oled"]);
+});
