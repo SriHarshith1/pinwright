@@ -13,7 +13,24 @@
     <header class="chat-head">
       <h1>Pinwright</h1>
       <span class="badge" id="source" hidden></span>
+      <button type="button" class="model-btn" id="model-btn" aria-haspopup="dialog">Model</button>
     </header>
+    <dialog class="model-dialog" id="model-dialog" aria-labelledby="model-h">
+      <form method="dialog">
+        <h2 id="model-h">Model</h2>
+        <p class="hint">Pick the model that runs the chat. Code still picks the chip, pins and layout.</p>
+        <label>Provider <select name="provider"></select></label>
+        <label>Model <input name="model" autocomplete="off" spellcheck="false"></label>
+        <label data-url>Base URL <input name="baseUrl" type="url" placeholder="http://localhost:1234/v1" autocomplete="off"></label>
+        <label data-key>API key <input name="apiKey" type="password" autocomplete="off" spellcheck="false"></label>
+        <p class="hint" data-key>The key stays in this tab only. It goes to the Pinwright server with each message and is not saved.</p>
+        <div class="dialog-actions">
+          <button value="reset" formnovalidate class="ghost">Use server default</button>
+          <button value="cancel" formnovalidate class="ghost">Cancel</button>
+          <button value="save">Save</button>
+        </div>
+      </form>
+    </dialog>
     <ol class="messages" id="messages" aria-live="polite"></ol>
     <form class="composer" id="composer">
       <label for="text" class="sr-only">Describe your device</label>

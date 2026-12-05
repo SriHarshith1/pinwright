@@ -1,12 +1,12 @@
 // One chat turn: Claude either asks one follow-up question (with answer chips) or submits the Spec.
-// Claude never chooses pins or chips; the solver does. The SDK uses the local Claude Code login (no API key).
+// The model never chooses pins or chips; the solver does. src/llm.js picks the model provider.
 import { z } from "zod/v4";
+import { makeQuery, resolveLlm } from "./llm.js";
 import { PARTS } from "./catalog.js";
 import { SpecSchema, normalizeSpec, parseOffline } from "./spec.js";
 
 export const DESIGN_NOW = "Design it now";
 export const MAX_QUESTIONS = 10;
-const MODEL = process.env.PINWRIGHT_MODEL ?? "claude-haiku-5-5";
 
 export const ActionSchema = z.object({
   action: z.enum(["ask", "spec"]),
@@ -36,26 +36,9 @@ ${Object.values(PARTS).map((p) => `  ${p.id}: ${p.label}`).join("\n")}
 - A requested thing that matches no part id goes in "unsupported" (a short name). Never invent a part id.
 - Every default you choose that the person did not state goes in "assumptions" as one short sentence.`;
 
-export async function claudeQuery(system, prompt, schema) {
-  const { query } = await import("@anthropic-ai/claude-agent-sdk");
-  const run = query({
-    prompt,
-    options: {
-      model: MODEL, effort: "low", systemPrompt: system, tools: [], settingSources: [], persistSession: false, maxTurns: 3,
-      outputFormat: { type: "json_schema", schema },
-    },
-  });
-  for await (const message of run) {
-    if (message.type !== "result") continue;
-    if (message.subtype !== "success" || !message.structured_output) throw new Error(`No answer from Claude (${message.subtype})`);
-    return message.structured_output;
-  }
-  throw new Error("Claude ended without a result");
-}
-
 const SCHEMA = z.toJSONSchema(ActionSchema, { target: "draft-7" });
 
-export async function runTurn({ messages = [], lastSpec = null }, { queryFn = claudeQuery } = {}) {
+export async function runTurn({ messages = [], lastSpec = null }, { queryFn } = {}) {
   const lastSpecAt = messages.findLastIndex((m) => m.kind === "spec");
   const asks = messages.slice(lastSpecAt + 1).filter((m) => m.role === "agent" && m.kind === "ask").length;
   const userTexts = messages.filter((m) => m.role === "user" && m.text !== DESIGN_NOW).map((m) => m.text);
@@ -77,12 +60,13 @@ export async function runTurn({ messages = [], lastSpec = null }, { queryFn = cl
 
   let action;
   try {
+    queryFn ??= makeQuery(resolveLlm());
     action = ActionSchema.parse(await queryFn(SYSTEM, prompt, SCHEMA));
   } catch (err) {
-    return offline(`Claude unavailable, used the offline parser (${String(err.message).split("\n")[0].slice(0, 120)})`);
+    return offline(`The model is unavailable, so Pinwright used the offline parser (${String(err.message).split("\n")[0].slice(0, 120)})`);
   }
-  if (action.action === "spec") return { action: "spec", spec: normalizeSpec(action.spec), source: "claude" };
-  if (force) return offline("Claude kept asking after the question limit, so the offline parser filled the spec.");
+  if (action.action === "spec") return { action: "spec", spec: normalizeSpec(action.spec), source: queryFn.label ?? "claude" };
+  if (force) return offline("The model kept asking after the question limit, so the offline parser filled the spec.");
   const chips = action.chips.map((c) => c.trim()).filter((c) => c && c !== DESIGN_NOW).slice(0, 5);
   return { action: "ask", question: action.question, chips: [...chips, DESIGN_NOW], allowText: action.allowText ?? true };
 }

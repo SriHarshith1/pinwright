@@ -83,3 +83,10 @@ test("fix: offline fallback on an edit keeps the current spec and adds new parts
   assert.equal(r.source, "offline");
   assert.deepEqual(r.spec.blocks.map((b) => b.part).sort(), ["buzzer", "oled"]);
 });
+
+test("the reply source names the provider that answered", async () => {
+  const q = fake(specReply);
+  q.label = "ollama";
+  const r = await runTurn({ messages: [user("a plant monitor")] }, { queryFn: q });
+  assert.equal(r.source, "ollama");
+});

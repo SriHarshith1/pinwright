@@ -4,6 +4,7 @@ import { renderBoard } from "./board.js";
 import { createSim } from "./sim-core.js";
 import { renderSim } from "./sim.js";
 import { MCUS } from "/src/catalog.js";
+import { setupLlmSettings } from "./llm-settings.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
@@ -17,8 +18,11 @@ const el = (tag, attrs = {}, ...kids) => {
   return n;
 };
 
+const llm = setupLlmSettings({ button: $("model-btn"), dialog: $("model-dialog") });
+
 async function send(messages, lastSpec) {
-  const res = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages, lastSpec }) });
+  const settings = (await llm).get();
+  const res = await fetch("/api/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages, lastSpec, llm: settings }) });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? `HTTP ${res.status}`);
   return res.json();
 }
@@ -44,8 +48,9 @@ function render(state) {
   $("send").disabled = state.busy;
   const badge = $("source");
   badge.hidden = !state.source;
-  badge.textContent = state.source === "claude" ? "Claude" : "offline parser";
-  badge.className = `badge ${state.source ?? ""}`;
+  const NAMES = { claude: "Claude", anthropic: "Claude", openai: "OpenAI", gemini: "Gemini", openrouter: "OpenRouter", ollama: "Ollama", custom: "custom model", offline: "offline parser" };
+  badge.textContent = NAMES[state.source] ?? state.source ?? "";
+  badge.className = `badge ${state.source === "offline" ? "offline" : "claude"}`;
   badge.title = state.sourceNote ?? "";
 
   $("empty").hidden = Boolean(state.lastSpec);

@@ -58,3 +58,29 @@ test("fix: the offline reason reaches the client as sourceNote", async () => {
     assert.equal(body.sourceNote, "Claude unavailable");
   });
 });
+
+test("chat passes the chosen model provider to the agent", async () => {
+  let got;
+  const runTurn = async (_input, opts) => { got = opts.queryFn.label; return { action: "ask", question: "q?", chips: ["a"], allowText: true }; };
+  await withServer({ runTurn, solve }, async (base) => {
+    await post(base, "/api/chat", JSON.stringify({ messages: [], llm: { provider: "ollama", model: "qwen3" } }));
+    assert.equal(got, "ollama");
+  });
+});
+
+test("a bad model setting is a 400 with the reason", async () => {
+  await withServer({ runTurn: async () => ({}), solve }, async (base) => {
+    const res = await post(base, "/api/chat", JSON.stringify({ messages: [], llm: { provider: "openai", model: "m" } }));
+    assert.equal(res.status, 400);
+    assert.match((await res.json()).error, /API key/);
+  });
+});
+
+test("the provider list never contains keys", async () => {
+  await withServer({ runTurn: null, solve }, async (base) => {
+    const body = await (await fetch(base + "/api/llm")).json();
+    assert.ok(body.providers.some((p) => p.id === "gemini"));
+    assert.ok(body.default.provider);
+    assert.equal(JSON.stringify(body).includes("apiKey"), false);
+  });
+});
