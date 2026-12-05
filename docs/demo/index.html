@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinwright demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: a confident hardware pitch, plain words, real numbers only.
+   IDEA: the page is a fabricated board: solder mask, gold pads, white silkscreen, copper when live.
+   PICTURE: the real leverless board the solver made, pressable with mouse, touch or keyboard.
+   COLOUR and TYPE: mask purple field, ENIG gold, copper accent, drafting grey below; Chakra Petch, Atkinson, JetBrains Mono for pins.
+   LAYOUT: prompt, board, live readout in the first screen; then pipeline, variants, firmware, evals, models. */
+:root{color-scheme:light dark;--mask:#4b2a7b;--mask2:#3a1f63;--gold:#d8b25a;--copper:#ff6a3d;--silk:#f4f1ff;
+--bg:light-dark(#eef0f3,#15131c);--card:light-dark(#ffffff,#1f1c29);--ink:light-dark(#1b1e2b,#ecebf3);--ink2:light-dark(#5a5f73,#a9a6b8);--rule:light-dark(#c9cdd6,#34303f);--pass:light-dark(#2f8f5b,#5cc58b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Chakra Petch","Avenir Next Condensed",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:12px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mono,code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+pre,.scroll{overflow-x:auto}
+.hero{background:var(--mask);color:var(--silk)}
+.hero p.lede{max-width:62ch;color:#d9d0f0;margin:12px 0 22px}
+.prompt{display:inline-flex;gap:10px;align-items:center;background:var(--mask2);border:1px solid #6b4aa0;border-radius:6px;padding:10px 14px;font-size:16px;max-width:100%}
+.prompt b{color:var(--gold);font-weight:700}
+.fig{position:relative;margin-top:20px;aspect-ratio:var(--ar);max-height:62vh;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.pcb{fill:#5a3490;stroke:var(--gold);stroke-width:.4}
+.court{fill:none;stroke:#cdb9f2;stroke-width:.25;opacity:.75}
+.module{fill:#2b2b33;stroke:#cdb9f2;stroke-width:.25}
+.pad{fill:var(--gold)}.pad.on{fill:var(--copper)}
+.rat{stroke:#e8dcff;stroke-width:.18;opacity:.35;stroke-dasharray:.8 .6}.rat.on{stroke:var(--copper);opacity:1;stroke-width:.4;stroke-dasharray:none}
+.key{fill:#2a1a45;stroke:#cdb9f2;stroke-width:.3;cursor:pointer;transition:fill .08s}.key.on{fill:var(--copper)}
+.silk{fill:var(--silk);font:600 2.6px "JetBrains Mono",monospace;pointer-events:none}.silk.sm{font-size:1.9px;opacity:.85}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:16px;background:#6b4aa0;border-radius:6px;overflow:hidden}
+.readout div{background:var(--mask2);padding:12px 14px}
+.readout span{display:block;font-size:13px;color:#cbbfe6}
+.readout output{font:600 15px/1.4 "JetBrains Mono",monospace;color:var(--silk);overflow-wrap:anywhere}
+.hint{font-size:14px;color:#cbbfe6;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:18px}
+.steps h3{font:700 18px/1.2 "Chakra Petch",sans-serif;margin:0 0 6px}
+.steps p{margin:0;color:var(--ink2);font-size:15px}
+.chat{margin-top:22px;display:grid;gap:8px;max-width:720px}
+.msg{padding:9px 13px;border-radius:8px;font-size:15px;max-width:85%}
+.msg.a{background:var(--card);border:1px solid var(--rule)}.msg.u{background:var(--mask);color:var(--silk);justify-self:end}
+table{border-collapse:collapse;width:100%;background:var(--card)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);font-size:15px}
+th{font-size:13px;color:var(--ink2);font-weight:700}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+pre{background:#1b1730;color:#e8e3f7;padding:16px;border-radius:6px;font-size:13px;line-height:1.6;margin:0}
+.copy{float:right;margin:0 0 8px 8px}
+button.copy{font:700 14px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,.key:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:18px}
+.figs div{padding:16px 16px 16px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Chakra Petch",sans-serif}
+.figs span{font-size:14px;color:var(--ink2)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+.found{border-left:4px solid var(--copper);padding:8px 0 8px 16px;margin:18px 0 0}
+ul.plain{padding-left:18px;margin:8px 0 0}ul.plain li{margin:4px 0}
+.small{font-size:13px;color:var(--ink2)}
+.models{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.models span{border:1px solid var(--rule);border-radius:99px;padding:6px 12px;font-size:14px;background:var(--card)}
+footer{color:var(--ink2);font-size:14px}
+@media(max-width:860px){.steps,.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.readout{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:8px}}
+@media(prefers-reduced-motion:reduce){.key{transition:none}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <h1>Describe a device. Get a board you can press.</h1>
+  <p class="lede">Pinwright is a circuit board agent. You describe any microcontroller product in a chat. It asks what it needs to know, then code picks the chip, maps every pin, places the parts and writes the KiCad file and the firmware.</p>
+  <div class="prompt"><b>You:</b> <span id="prompt"></span></div>
+  <div class="fig" id="fig"><svg id="board" role="img" aria-label="The generated leverless controller board. Press the keys."></svg></div>
+  <div class="readout" aria-live="polite">
+    <div><span>Keys down</span><output id="down">none</output></div>
+    <div><span>MCU pins pulled LOW</span><output id="pins">none</output></div>
+    <div><span>USB HID report</span><output id="hid"></output></div>
+  </div>
+  <p class="hint">Click or tap a key, or use your keyboard: A S D W are the directions. Hold A and D together: SOCD cleaning sends neither, as a tournament controller must.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>From one sentence to a board in four steps</h2>
+  <div class="steps">
+    <div><h3>Chat</h3><p>A Claude agent asks one question at a time, with answer chips, until it knows every part. No fixed question count. "Design it now" ends it.</p></div>
+    <div><h3>Spec</h3><p>The agent fills a typed spec: parts and counts, power, wireless, USB HID, SOCD. It never picks pins or chips.</p></div>
+    <div><h3>Solver</h3><p>Code assigns buses, ADC, PWM and GPIO, adds a key matrix, mux, pull-ups, dividers and level shifters, and runs electrical checks.</p></div>
+    <div><h3>Files</h3><p>For each chip variant: a placed KiCad 8 PCB, a netlist, an Arduino sketch, a Wokwi diagram and the simulator above.</p></div>
+  </div>
+  <div class="chat" aria-label="A real chat from the eval run">
+    <div class="msg u">I want a leverless controller with macro buttons</div>
+    <div class="msg a">How many macro buttons do you want on top of the 12 leverless buttons (4 directions + 8 attack)?</div>
+    <div class="msg u">4 macro buttons</div>
+    <div class="msg a">Will the controller run from USB only, or from a battery?</div>
+    <div class="msg u">USB only</div>
+    <div class="msg a">Should the 12 leverless buttons and 4 macro buttons use normal key switches or Hall-effect keys?</div>
+    <div class="msg u">Normal key switches</div>
+  </div>
+  <p class="small">An excerpt of a real eval transcript: Claude Haiku as the agent, a second model playing the person.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Every request gets chip variants</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Variant</th><th>Module</th><th class="n">Parts cost</th><th class="n">Spare pins</th><th class="n">Checks passed</th></tr></thead>
+    <tbody id="variants"></tbody>
+  </table></div>
+  <p class="small">Real solver output for the prompt above. Best fit has the most spare pins, Budget is the cheapest, Wireless adds a radio.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Firmware from the pin map</h2>
+    <p>The sketch comes from templates, not from the model, so every pin matches the copper. It reads the keys, cleans SOCD and sends USB keyboard reports.</p>
+    <ul class="plain"><li>Key matrix with diodes when the keys outnumber the pins</li><li>Analog mux for many Hall-effect keys</li><li>Libraries named for each sensor and display</li></ul>
+  </div>
+  <div><button class="copy" id="copy" type="button">Copy</button><pre id="fw"></pre></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Evals check the agent and the board</h2>
+  <div class="figs">
+    <div><b>3,121</b><span>boards checked, no LLM</span></div>
+    <div><b>100%</b><span>pass every board check</span></div>
+    <div><b>5 of 5</b><span>planted bugs caught</span></div>
+    <div><b>3 of 3</b><span>chat specs exact (smoke run)</span></div>
+  </div>
+  <div class="two" style="margin-top:24px">
+    <div>
+      <h3>Board eval</h3>
+      <p>It presses every key, sweeps every sensor and switches every output on boards from 2,000 random specs. Three sources must agree: the copper traced pad by pad, the firmware read as text, and the simulator.</p>
+      <p class="found"><b>It found a real bug on its first run.</b> On boards with an analog mux, the simulator showed "select" instead of the Hall key readings. Fixed, with a test.</p>
+    </div>
+    <div>
+      <h3>Chat eval</h3>
+      <p>A second model plays a person with a hidden persona and answers only what the agent asks. The finished spec is scored field by field against 20 devices, from fight sticks to plant monitors to a GPS tracker the catalog cannot build.</p>
+      <p class="small">Smoke run: 3 cases on Claude Haiku. The agent got 3 of 3 specs exact with 4.3 questions per case. The offline parser got 0 of 3. The full 20-case run is next.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Runs on the model you choose</h2>
+  <p>Claude through the Agent SDK with your own login or an API key, or any OpenAI-compatible endpoint. A hosted server turns off personal logins, so every user brings an API key.</p>
+  <div class="models"><span>Claude (Claude Code login)</span><span>Claude (API key)</span><span>OpenAI</span><span>Google Gemini</span><span>OpenRouter</span><span>Ollama</span><span>Any OpenAI-compatible URL</span></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Pinwright. Node, plain JavaScript and SVG, 164 tests. Next: run the compiled firmware in the page with rp2040js.</div></footer>
+
+<script>
+{
+const D = {"prompt":"leverless controller with 4 macro buttons","board":{"w":128.8,"h":83.7},"parts":[{"ref":"U1","part":"rp2040","x":15.5,"y":30.5,"rot":0,"w":21,"h":51,"pads":[[-8.89,-24.13,0.85,1,"1"],[-8.89,-21.59,0.85,0,"2"],[-8.89,-19.05,0.85,0,"3"],[-8.89,-16.51,0.85,0,"4"],[-8.89,-13.97,0.85,0,"5"],[-8.89,-11.43,0.85,0,"6"],[-8.89,-8.89,0.85,0,"7"],[-8.89,-6.35,0.85,0,"8"],[-8.89,-3.81,0.85,0,"9"],[-8.89,-1.27,0.85,0,"10"],[-8.89,1.27,0.85,0,"11"],[-8.89,3.81,0.85,0,"12"],[-8.89,6.35,0.85,0,"13"],[-8.89,8.89,0.85,0,"14"],[-8.89,11.43,0.85,0,"15"],[-8.89,13.97,0.85,0,"16"],[-8.89,16.51,0.85,0,"17"],[-8.89,19.05,0.85,0,"18"],[-8.89,21.59,0.85,0,"19"],[-8.89,24.13,0.85,0,"20"],[8.89,24.13,0.85,0,"21"],[8.89,21.59,0.85,0,"22"],[8.89,19.05,0.85,0,"23"],[8.89,16.51,0.85,0,"24"],[8.89,13.97,0.85,0,"25"],[8.89,11.43,0.85,0,"26"],[8.89,8.89,0.85,0,"27"],[8.89,6.35,0.85,0,"28"],[8.89,3.81,0.85,0,"29"],[8.89,1.27,0.85,0,"30"],[8.89,-1.27,0.85,0,"31"],[8.89,-3.81,0.85,0,"32"],[8.89,-6.35,0.85,0,"33"],[8.89,-8.89,0.85,0,"34"],[8.89,-11.43,0.85,0,"35"],[8.89,-13.97,0.85,0,"36"],[8.89,-16.51,0.85,0,"37"],[8.89,-19.05,0.85,0,"38"],[8.89,-21.59,0.85,0,"39"],[8.89,-24.13,0.85,0,"40"]]},{"ref":"SW1","part":"button","x":40.525,"y":14.525,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW2","part":"button","x":59.575,"y":14.525,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW3","part":"button","x":78.625,"y":14.525,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW4","part":"button","x":97.675,"y":14.525,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW5","part":"button","x":116.725,"y":14.525,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW6","part":"button","x":40.525,"y":33.575,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW7","part":"button","x":59.575,"y":33.575,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW8","part":"button","x":78.625,"y":33.575,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW9","part":"button","x":97.675,"y":33.575,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW10","part":"button","x":116.725,"y":33.575,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW11","part":"button","x":40.525,"y":52.625,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW12","part":"button","x":59.575,"y":52.625,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW13","part":"button","x":78.625,"y":52.625,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW14","part":"button","x":97.675,"y":52.625,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW15","part":"button","x":116.725,"y":52.625,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]},{"ref":"SW16","part":"button","x":40.525,"y":71.675,"rot":0,"w":14,"h":14,"pads":[[-3.81,-2.54,1.1,0,"1"],[2.54,-5.08,1.1,0,"2"]]}],"lines":[["SW1_SW",6.61,6.37,36.71,11.98],["SW2_SW",6.61,8.91,55.77,11.98],["SW3_SW",6.61,13.99,74.81,11.98],["SW4_SW",6.61,16.53,93.86,11.98],["SW5_SW",6.61,19.07,112.91,11.98],["SW6_SW",6.61,21.61,36.71,31.04],["SW7_SW",6.61,26.69,55.77,31.04],["SW8_SW",6.61,29.23,74.81,31.04],["SW9_SW",6.61,31.77,93.86,31.04],["SW10_SW",6.61,34.31,112.91,31.04],["SW11_SW",6.61,39.39,36.71,50.09],["SW12_SW",6.61,41.93,55.77,50.09],["SW13_SW",6.61,44.47,74.81,50.09],["SW14_SW",6.61,47.01,93.86,50.09],["SW15_SW",6.61,52.09,112.91,50.09],["SW16_SW",6.61,54.63,36.71,69.13]],"buttons":[{"ref":"SW1","name":"LEFT","key":"a","hid":4,"pin":"GP0"},{"ref":"SW2","name":"DOWN","key":"s","hid":22,"pin":"GP1"},{"ref":"SW3","name":"RIGHT","key":"d","hid":7,"pin":"GP2"},{"ref":"SW4","name":"UP","key":"w","hid":26,"pin":"GP3"},{"ref":"SW5","name":"B1","key":"1","hid":30,"pin":"GP4"},{"ref":"SW6","name":"B2","key":"2","hid":31,"pin":"GP5"},{"ref":"SW7","name":"B3","key":"3","hid":32,"pin":"GP6"},{"ref":"SW8","name":"B4","key":"4","hid":33,"pin":"GP7"},{"ref":"SW9","name":"B5","key":"5","hid":34,"pin":"GP8"},{"ref":"SW10","name":"B6","key":"6","hid":35,"pin":"GP9"},{"ref":"SW11","name":"B7","key":"7","hid":36,"pin":"GP10"},{"ref":"SW12","name":"B8","key":"8","hid":37,"pin":"GP11"},{"ref":"SW13","name":"B9","key":"9","hid":38,"pin":"GP12"},{"ref":"SW14","name":"B10","key":"0","hid":39,"pin":"GP13"},{"ref":"SW15","name":"B11","key":"q","hid":20,"pin":"GP14"},{"ref":"SW16","name":"B12","key":"e","hid":8,"pin":"GP15"}],"variants":[{"label":"Best fit · Budget","module":"Raspberry Pi Pico","cost":10.4,"spare":10,"checks":"6/6"},{"label":"Wireless","module":"ESP32-S3-DevKitC-1","cost":21.4,"spare":9,"checks":"6/6"}],"firmware":"// SOCD cleaning (neutral): opposite directions never reach the host together.\nvoid socd(int a, int b) {\n  if (!(pressed[a] && pressed[b])) return;\n  pressed[a] = pressed[b] = false;\n}\n\nvoid loop() {\n  readButtons();\n  markEdges();\n  socd(0, 2);  // LEFT + RIGHT\n  socd(1, 3);  // DOWN + UP\n  for (int i = 0; i < BUTTONS; i++) {\n    if (pressed[i] != sent[i]) { pressed[i] ? Keyboard.press(KEYS[i]) : Keyboard.release(KEYS[i]); sent[i] = pressed[i]; }\n  }\n  delay(1);\n}","label":"Best fit · Budget","module":"Raspberry Pi Pico","chip":"RP2040"};
+const NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+$("prompt").textContent = D.prompt;
+const { w, h } = D.board;
+$("fig").style.setProperty("--ar", `${w + 4} / ${h + 4}`);
+const svg = $("board");
+svg.setAttribute("viewBox", `-2 -2 ${w + 4} ${h + 4}`);
+const btn = new Map(D.buttons.map((b) => [b.ref, b]));
+let out = `<rect class="pcb" x="0" y="0" width="${w}" height="${h}" rx="1.5"/>`;
+out += D.lines.map(([net, x1, y1, x2, y2]) => `<line class="rat" data-net="${esc(net)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`).join("");
+for (const p of D.parts) {
+  const b = btn.get(p.ref), isMod = p.part === D.parts[0].part;
+  out += `<g transform="translate(${p.x} ${p.y}) rotate(${p.rot})" data-ref="${esc(p.ref)}">`;
+  out += b ? `<rect class="key" tabindex="0" role="button" aria-label="${esc(b.name)} key" x="${-p.w / 2 + .6}" y="${-p.h / 2 + .6}" width="${p.w - 1.2}" height="${p.h - 1.2}" rx="1"/>`
+           : `<rect class="${isMod ? "module" : "court"}" x="${-p.w / 2}" y="${-p.h / 2}" width="${p.w}" height="${p.h}" rx=".6"/>`;
+  out += p.pads.map(([x, y, r, sq, n]) => sq ? `<rect class="pad" data-n="${esc(n)}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}"/>` : `<circle class="pad" data-n="${esc(n)}" cx="${x}" cy="${y}" r="${r}"/>`).join("");
+  out += `<text class="silk" x="${-p.w / 2 + 1}" y="${-p.h / 2 + 3.2}">${esc(p.ref)}</text>`;
+  if (b) out += `<text class="silk sm" x="${-p.w / 2 + 1}" y="${p.h / 2 - 1.2}">${esc(b.name)} · ${esc(b.key)}</text>`;
+  else if (isMod) out += `<text class="silk sm" x="${-p.w / 2 + 1}" y="${p.h / 2 - 1.2}">${esc(D.chip)}</text>`;
+  out += `</g>`;
+}
+svg.innerHTML = out;
+
+const down = new Set(); const order = [];
+const socd = (keys) => {
+  for (const [x, y] of [["LEFT", "RIGHT"], ["DOWN", "UP"]]) {
+    const a = keys.find((k) => k.name === x), c = keys.find((k) => k.name === y);
+    if (a && c) keys = keys.filter((k) => k !== a && k !== c);
+  }
+  return keys;
+};
+function render() {
+  const keys = D.buttons.filter((b) => down.has(b.ref));
+  const sent = socd(keys).slice(0, 6);
+  for (const g of svg.querySelectorAll("g[data-ref]")) {
+    const on = down.has(g.dataset.ref);
+    g.querySelector(".key")?.classList.toggle("on", on);
+    for (const p of g.querySelectorAll(".pad")) p.classList.toggle("on", on);
+  }
+  for (const l of svg.querySelectorAll(".rat")) l.classList.toggle("on", keys.some((k) => l.dataset.net === `${k.ref}_SW`));
+  $("down").textContent = keys.length ? keys.map((k) => k.name).join(" + ") : "none";
+  $("pins").textContent = keys.length ? keys.map((k) => k.pin).join(", ") : "none";
+  const report = [0, 0, ...sent.map((k) => k.hid), ...Array(6 - sent.length).fill(0)];
+  $("hid").textContent = report.map((n) => n.toString(16).padStart(2, "0")).join(" ");
+}
+const press = (ref, on) => { if (!ref) return; on ? down.add(ref) : down.delete(ref); render(); };
+svg.addEventListener("pointerdown", (e) => { const g = e.target.closest("g[data-ref]"); if (g && btn.has(g.dataset.ref)) { e.preventDefault(); press(g.dataset.ref, !down.has(g.dataset.ref) || e.pointerType !== "touch"); } });
+svg.addEventListener("pointerup", (e) => { if (e.pointerType !== "touch") { const g = e.target.closest("g[data-ref]"); if (g) press(g.dataset.ref, false); } });
+svg.addEventListener("pointerleave", () => { for (const r of [...down]) if (!held.has(r)) down.delete(r); render(); });
+const byKey = new Map(D.buttons.map((b) => [b.key.toLowerCase(), b.ref]));
+const held = new Set();
+addEventListener("keydown", (e) => {
+  if (e.target.closest?.("button,input,textarea")) return;
+  const ref = byKey.get(e.key.toLowerCase()) ?? ((e.key === " " || e.key === "Enter") && e.target.dataset ? e.target.closest?.("g[data-ref]")?.dataset.ref : null);
+  if (ref && !e.repeat) { e.preventDefault(); held.add(ref); press(ref, true); }
+});
+addEventListener("keyup", (e) => {
+  const ref = byKey.get(e.key.toLowerCase()) ?? e.target.closest?.("g[data-ref]")?.dataset.ref;
+  if (ref) { held.delete(ref); press(ref, false); }
+});
+render();
+
+$("variants").innerHTML = D.variants.map((v) => `<tr><td>${esc(v.label)}</td><td>${esc(v.module)}</td><td class="n">$${v.cost.toFixed(2)}</td><td class="n">${v.spare}</td><td class="n">${esc(v.checks)}</td></tr>`).join("");
+$("fw").textContent = D.firmware;
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(D.firmware); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Select and copy"; }
+  setTimeout(() => ($("copy").textContent = "Copy"), 1600);
+});
+}
+</script>
+</body>
+</html>
