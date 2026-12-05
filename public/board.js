@@ -52,7 +52,7 @@ export function renderBoard(svg, design, { onHover = () => {} } = {}) {
         : s("rect", { class: "pad", x: pad.x - pad.w / 2, y: pad.y - pad.h / 2, width: pad.w, height: pad.h, rx: pad.shape === "oval" ? pad.w / 2 : 0.15 }));
       if (pad.drill) g.append(s("circle", { class: "hole", cx: pad.x, cy: pad.y, r: pad.drill / 2.6 }));
     }
-    const label = s("text", { class: "ref", x: 0, y: f.h > 6 ? -f.h / 2 + 2.2 : -f.h / 2 - 0.7 });
+    const label = s("text", { class: "ref", x: 0, y: f.h > 6 ? f.h / 2 - 1 : -f.h / 2 - 0.7 });
     label.textContent = isModule ? `${part.ref} ${part.value}` : part.ref;
     g.append(label);
     const title = s("title");
