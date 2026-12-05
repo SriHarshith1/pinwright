@@ -129,7 +129,7 @@ edge([[580, 1362], [580, 1402]], { dash: true });
 label(590, 1386, "checked by");
 loop(20, 1402, 1100, 152, "Evals: npm run eval (chat) · npm run eval:board (boards)");
 node("model", 36, 1442, 528, 100, ["Chat evals (20 cases)", "A second model plays the person from a persona", "Scores the spec fields, compares with the offline parser,", "counts repeated questions"], { size: 14 });
-node("code", 576, 1442, 528, 100, ["Board evals (no model)", "Netlist traced pad to pad + firmware text + simulator", "stimulus per part type: all three must agree", "Mutation tests plant bugs · 3121 random boards clean"], { size: 14 });
+node("code", 576, 1442, 528, 100, ["Board evals (no model)", "Netlist traced pad to pad + firmware text + simulator", "stimulus per part type: all three must agree", "Mutation tests plant bugs · 3,109 boards, 0 findings"], { size: 14 });
 
 const svg = `<svg class="flow" viewBox="0 -6 1140 1566" role="img" aria-labelledby="t d">
 <title id="t">How Pinwright works, with its tech stack</title>
