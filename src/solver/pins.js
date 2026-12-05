@@ -27,7 +27,7 @@ export function assignPins(mcu, spec, instances) {
   const halls = instances.filter((i) => i.part === "hall_key");
   const capCount = (cap) => all.filter((s) => s.cap === cap && s.inst.part !== "button").length;
   const gpioNeed = capCount("gpio") + capCount("cs") + capCount("pwm") + buttons.length;
-  const noGpio = () => fail(`not enough GPIO (need ${gpioNeed}, have ${mcu.pins.length - entries.length})`);
+  const noGpio = () => fail(`not enough GPIO (need ${gpioNeed}, ${free.length} left after buses and analog)`);
 
   // 1. Buses: reserve the MCU's default pins once, share them across parts.
   const bus = {};
