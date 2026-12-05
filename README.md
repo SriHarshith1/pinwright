@@ -33,6 +33,38 @@ node cli.js "macropad with 12 keys and 2 knobs" --json
 
 The agent uses the Claude Agent SDK, which runs your local Claude Code login: no API key. The default model is `claude-haiku-5-5`, and `PINWRIGHT_MODEL` changes it. If Claude is not reachable, the offline keyword parser fills the spec and the page shows "offline parser".
 
+## Models
+
+The chat runs on any of these. Pick one with the **Model** button in the page, or set server defaults with env vars.
+
+| Provider | How it signs in |
+|---|---|
+| Claude (your Claude Code login) | The Claude Agent SDK and your local Claude Code login. For your own machine only. |
+| Claude (API key) | The Claude Agent SDK with an `ANTHROPIC_API_KEY`. |
+| OpenAI, Gemini, OpenRouter | Their OpenAI-compatible endpoint and your API key. |
+| Ollama, other OpenAI-compatible URL | A local server, for example `http://localhost:11434/v1`. |
+
+Server defaults: `PINWRIGHT_PROVIDER`, `PINWRIGHT_MODEL`, `PINWRIGHT_API_KEY`, `PINWRIGHT_BASE_URL`.
+A key typed in the page stays in that browser tab and goes to the server with each message only.
+
+**Hosting for other people:** set `PINWRIGHT_HOSTED=1`. This turns off the Claude Code login, Ollama and custom URLs.
+Anthropic does not allow third-party apps to offer claude.ai login to their users without approval, so other people
+must use an API key (yours on the server, or their own in the page).
+
+## Evals
+
+`npm run eval` runs the agent against `evals/cases.json` (20 devices). A second model plays the person: it knows a
+hidden persona and answers only what the agent asks. The finished spec is scored field by field (part counts,
+power, wireless, USB HID, SOCD, unsupported parts) and then solved. The offline parser is the baseline.
+
+```bash
+npm run eval -- --limit 3
+npm run eval -- --provider claude --model claude-sonnet-5-5
+npm run eval -- --provider ollama --model qwen3
+```
+
+Results go to `evals/results/` as JSON (with transcripts) and a markdown table.
+
 ## Catalog
 
 - **MCUs:** RP2040 (Pico), ESP32-S3 (DevKitC-1), ESP32-C3 (SuperMini), ATmega32U4 (Pro Micro)
