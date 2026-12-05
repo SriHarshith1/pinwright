@@ -91,3 +91,9 @@ test("every signal net has at least 2 nodes and no pad is in two nets", () => {
     }
   }
 });
+
+test("unused power rails are not emitted as one-pad nets", () => {
+  const nl = build("rp2040", { blocks: [{ part: "button", count: 4 }] });
+  assert.equal(nl.nets.find((n) => n.name === "VIN"), undefined);
+  assert.equal(nl.nets.find((n) => n.name === "3V3"), undefined);
+});

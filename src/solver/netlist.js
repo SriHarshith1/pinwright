@@ -125,5 +125,6 @@ export function buildNetlist(mcu, spec, instances, assignment) {
     resistor("4.7k", "I2C_SCL", logic);
   }
 
-  return { parts, nets: [...nets].map(([name, nodes]) => ({ name, nodes })) };
+  // A rail nothing else uses would be a one-pad net: leave it out.
+  return { parts, nets: [...nets].filter(([, nodes]) => nodes.length > 1).map(([name, nodes]) => ({ name, nodes })) };
 }
