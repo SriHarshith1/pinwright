@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinwright — describe a device, get the board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="chat" aria-label="Chat with the agent">
+    <header class="chat-head">
+      <h1>Pinwright</h1>
+      <span class="badge" id="source" hidden></span>
+    </header>
+    <ol class="messages" id="messages" aria-live="polite"></ol>
+    <form class="composer" id="composer">
+      <label for="text" class="sr-only">Describe your device</label>
+      <textarea id="text" rows="2" placeholder="Describe a device: a leverless controller with 4 macro buttons…"></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+  </aside>
+
+  <main class="work" id="work">
+    <section class="empty" id="empty">
+      <p class="eyebrow">Microcontroller board agent</p>
+      <h2>Say what you want to build.<br>Get boards you can press.</h2>
+      <p class="lede">The agent asks what it needs to know. Then it picks a chip that fits, maps every pin, places the parts and writes the KiCad file and the firmware.</p>
+      <div class="examples" id="examples">
+        <button type="button">A leverless controller with 4 macro buttons</button>
+        <button type="button">A plant monitor that waters itself and sends a phone alert</button>
+        <button type="button">A battery motion alarm with a buzzer</button>
+      </div>
+    </section>
+
+    <section class="unmet" id="unmet" hidden></section>
+
+    <section class="result" id="result" hidden>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Board variants"></nav>
+      <p class="note" id="note" hidden></p>
+      <div class="bench">
+        <figure class="board-wrap">
+          <svg id="board" role="img" aria-label="Board layout"></svg>
+          <figcaption id="board-caption"></figcaption>
+        </figure>
+      </div>
+      <div class="lower">
+        <section class="panel sim" aria-labelledby="sim-h">
+          <h3 id="sim-h">Simulator</h3>
+          <div id="sim"></div>
+        </section>
+        <section class="panel pins" aria-labelledby="pins-h">
+          <h3 id="pins-h">Pins</h3>
+          <div id="pin-table"></div>
+          <p class="hid" id="hid" hidden></p>
+        </section>
+        <section class="panel checks" aria-labelledby="checks-h">
+          <h3 id="checks-h">Checks</h3>
+          <ul id="checks"></ul>
+          <h3>Assumptions</h3>
+          <ul id="assumptions" class="assumptions"></ul>
+          <h3>Downloads</h3>
+          <div class="downloads" id="downloads"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
