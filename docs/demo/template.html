@@ -5,63 +5,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pinwright demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="theme-color" content="#0a0c10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Oxanium:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* VOICE: a confident hardware pitch, plain words, real numbers only.
    IDEA: the page is a fabricated board: solder mask, gold pads, white silkscreen, copper when live.
    PICTURE: the real leverless board the solver made, pressable with mouse, touch or keyboard.
-   COLOUR and TYPE: mask purple field, ENIG gold, copper accent, drafting grey below; Chakra Petch, Atkinson, JetBrains Mono for pins.
+   COLOUR and TYPE: matches the portfolio site's cyberpunk look: black solder mask, ENIG gold pads, neon yellow when live,
+   cyan and red as glitch colours, chamfered corners; Oxanium headings, Atkinson body, JetBrains Mono for pins.
    LAYOUT: prompt, board, live readout in the first screen; then pipeline, variants, firmware, evals, models. */
-:root{color-scheme:light dark;--mask:#4b2a7b;--mask2:#3a1f63;--gold:#d8b25a;--copper:#ff6a3d;--silk:#f4f1ff;
---bg:light-dark(#eef0f3,#15131c);--card:light-dark(#ffffff,#1f1c29);--ink:light-dark(#1b1e2b,#ecebf3);--ink2:light-dark(#5a5f73,#a9a6b8);--rule:light-dark(#c9cdd6,#34303f);--pass:light-dark(#2f8f5b,#5cc58b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--mask:#0f131b;--mask2:#141924;--gold:#d8b25a;--copper:#f2e600;--acid:#f2e600;--cyan:#2fe3f0;--red:#ff3d5a;--silk:#e8ecf2;
+--bg:#0a0c10;--card:#141924;--ink:#e8ecf2;--ink2:#8d97aa;--rule:#283042;--pass:#2ee5a0;--cut:12px}
+::selection{background:var(--acid);color:#05070a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Chakra Petch","Avenir Next Condensed",sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1,h2{font-family:"Oxanium","Avenir Next Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1{text-shadow:-3px 0 rgba(255,61,90,.7),3px 0 rgba(47,227,240,.6)}
+h2{display:flex;align-items:center;gap:12px}h2::before{content:"";flex:none;width:9px;height:1.05em;background:var(--acid);clip-path:polygon(0 0,100% 0,100% 70%,0 100%)}
 h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:12px}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .mono,code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
 pre,.scroll{overflow-x:auto}
-.hero{background:var(--mask);color:var(--silk)}
-.hero p.lede{max-width:62ch;color:#d9d0f0;margin:12px 0 22px}
-.prompt{display:inline-flex;gap:10px;align-items:center;background:var(--mask2);border:1px solid #6b4aa0;border-radius:6px;padding:10px 14px;font-size:16px;max-width:100%}
-.prompt b{color:var(--gold);font-weight:700}
+.hero{position:relative;isolation:isolate;background:var(--mask);color:var(--silk);border-bottom:1px solid var(--acid)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),linear-gradient(90deg,rgba(242,230,0,.06) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(0deg,rgba(242,230,0,.06) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.hero p.lede{max-width:62ch;color:#c9d0dc;margin:12px 0 22px}
+.prompt{display:inline-flex;gap:10px;align-items:center;background:var(--mask2);border:1px solid var(--rule);border-left:3px solid var(--acid);padding:10px 14px;font-size:16px;max-width:100%}
+.prompt b{color:var(--acid);font:600 13px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
 .fig{position:relative;margin-top:20px;aspect-ratio:var(--ar);max-height:62vh;width:100%}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.pcb{fill:#5a3490;stroke:var(--gold);stroke-width:.4}
-.court{fill:none;stroke:#cdb9f2;stroke-width:.25;opacity:.75}
-.module{fill:#2b2b33;stroke:#cdb9f2;stroke-width:.25}
+.pcb{fill:#12161f;stroke:var(--acid);stroke-width:.4}
+.court{fill:none;stroke:#6f7b93;stroke-width:.25;opacity:.75}
+.module{fill:#05070a;stroke:#6f7b93;stroke-width:.25}
 .pad{fill:var(--gold)}.pad.on{fill:var(--copper)}
-.rat{stroke:#e8dcff;stroke-width:.18;opacity:.35;stroke-dasharray:.8 .6}.rat.on{stroke:var(--copper);opacity:1;stroke-width:.4;stroke-dasharray:none}
-.key{fill:#2a1a45;stroke:#cdb9f2;stroke-width:.3;cursor:pointer;transition:fill .08s}.key.on{fill:var(--copper)}
+.rat{stroke:var(--cyan);stroke-width:.18;opacity:.35;stroke-dasharray:.8 .6}.rat.on{stroke:var(--copper);opacity:1;stroke-width:.4;stroke-dasharray:none}
+.key{fill:#1a2030;stroke:var(--cyan);stroke-width:.3;cursor:pointer;transition:fill .08s}.key.on{fill:var(--red)}
 .silk{fill:var(--silk);font:600 2.6px "JetBrains Mono",monospace;pointer-events:none}.silk.sm{font-size:1.9px;opacity:.85}
-.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:16px;background:#6b4aa0;border-radius:6px;overflow:hidden}
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:16px;background:var(--rule);border:1px solid var(--rule);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
 .readout div{background:var(--mask2);padding:12px 14px}
-.readout span{display:block;font-size:13px;color:#cbbfe6}
+.readout span{display:block;font:400 12px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan)}
 .readout output{font:600 15px/1.4 "JetBrains Mono",monospace;color:var(--silk);overflow-wrap:anywhere}
-.hint{font-size:14px;color:#cbbfe6;margin-top:10px}
+.hint{font-size:14px;color:var(--ink2);margin-top:10px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:18px}
-.steps h3{font:700 18px/1.2 "Chakra Petch",sans-serif;margin:0 0 6px}
+.steps h3{font:700 18px/1.2 "Oxanium",sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--acid);margin:0 0 6px}
 .steps p{margin:0;color:var(--ink2);font-size:15px}
 .chat{margin-top:22px;display:grid;gap:8px;max-width:720px}
-.msg{padding:9px 13px;border-radius:8px;font-size:15px;max-width:85%}
-.msg.a{background:var(--card);border:1px solid var(--rule)}.msg.u{background:var(--mask);color:var(--silk);justify-self:end}
+.msg{padding:9px 13px;font-size:15px;max-width:85%}
+.msg.a{background:var(--card);border:1px solid var(--rule)}.msg.u{background:rgba(242,230,0,.1);border:1px solid rgba(242,230,0,.45);color:var(--silk);justify-self:end;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
 table{border-collapse:collapse;width:100%;background:var(--card)}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);font-size:15px}
-th{font-size:13px;color:var(--ink2);font-weight:700}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-pre{background:#1b1730;color:#e8e3f7;padding:16px;border-radius:6px;font-size:13px;line-height:1.6;margin:0}
+th{font:400 12px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--acid)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+pre{background:#05070a;color:#d7dceb;border:1px solid var(--rule);border-left:3px solid var(--cyan);padding:16px;font-size:13px;line-height:1.6;margin:0}
 .copy{float:right;margin:0 0 8px 8px}
-button.copy{font:700 14px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
-button:focus-visible,.key:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:18px}
+button.copy{font:700 14px "Oxanium",sans-serif;text-transform:uppercase;letter-spacing:.06em;min-height:44px;padding:0 18px 0 16px;border:0;background:var(--acid);color:#05070a;cursor:pointer;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+button.copy:hover{background:var(--cyan)}
+button:focus-visible,.key:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--acid);margin-top:18px}
 .figs div{padding:16px 16px 16px 0;border-bottom:1px solid var(--rule)}
-.figs b{display:block;font:700 clamp(28px,3.4vw,40px)/1 "Chakra Petch",sans-serif}
+.figs b{display:block;font:800 clamp(28px,3.4vw,40px)/1 "Oxanium",sans-serif;color:var(--acid)}
 .figs span{font-size:14px;color:var(--ink2)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
-.found{border-left:4px solid var(--copper);padding:8px 0 8px 16px;margin:18px 0 0}
+.found{border-left:3px solid var(--red);padding:8px 0 8px 16px;margin:18px 0 0}
 ul.plain{padding-left:18px;margin:8px 0 0}ul.plain li{margin:4px 0}
 .small{font-size:13px;color:var(--ink2)}
-.models{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.models span{border:1px solid var(--rule);border-radius:99px;padding:6px 12px;font-size:14px;background:var(--card)}
+.models{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.models span{border:1px solid var(--rule);padding:6px 12px;font-family:"JetBrains Mono",monospace;font-size:13px;font-size:14px;background:var(--card)}
 footer{color:var(--ink2);font-size:14px}
 @media(max-width:860px){.steps,.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.readout{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:8px}}
