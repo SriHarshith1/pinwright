@@ -126,7 +126,7 @@ footer{color:var(--ink2);font-size:14px}
     <div><b>3,109</b><span>boards checked from 2,030 specs, no LLM</span></div>
     <div><b>0</b><span>findings (failed checks) on any board</span></div>
     <div><b>5 of 5</b><span>mutation tests caught (planted bugs)</span></div>
-    <div><b>3 of 3</b><span>chat specs exact (smoke run)</span></div>
+    <div><b>14 of 20</b><span>chat specs exact (Sonnet 5.5)</span></div>
   </div>
   <div class="two" style="margin-top:24px">
     <div>
@@ -137,7 +137,7 @@ footer{color:var(--ink2);font-size:14px}
     <div>
       <h3>Chat eval</h3>
       <p>A second model plays a person with a hidden persona and answers only what the agent asks. The finished spec is scored field by field against 20 devices, from fight sticks to plant monitors to a GPS tracker the catalog cannot build.</p>
-      <p class="small">Smoke run: 3 cases on Claude Haiku. The agent got 3 of 3 specs exact with 4.3 questions per case. The offline parser got 0 of 3. The full 20-case run is next.</p>
+      <p class="small">20 cases. Sonnet 5.5: 14 of 20 exact, 95% field score, 2.4 questions per case. Haiku 5.5: 13 of 20 exact, 95%, 4.0 questions. The offline parser, which asks nothing: 2 of 20 exact, 71%.</p>
     </div>
   </div>
 </div></section>

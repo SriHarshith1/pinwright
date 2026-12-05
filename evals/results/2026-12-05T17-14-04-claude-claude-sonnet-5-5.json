@@ -1,0 +1,1531 @@
+{
+  "summary": {
+    "agent": "claude/claude-sonnet-5-5",
+    "user": "claude-haiku-5-5",
+    "cases": 20,
+    "passRate": 0.7,
+    "meanScore": 0.948511904761905,
+    "baselinePassRate": 0.1,
+    "baselineScore": 0.7104761904761904,
+    "meanQuestions": 2.4,
+    "repeats": 2,
+    "offlineFallbacks": 0,
+    "errors": 0,
+    "solved": 20,
+    "checkFails": 3,
+    "meanSeconds": 20.583949999999998
+  },
+  "results": [
+    {
+      "id": "leverless-macros",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 3,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 25.573,
+      "baseline": {
+        "pass": false,
+        "score": 0.8333333333333334,
+        "misses": [
+          "button: want 16, got 12"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "I want a leverless controller with macro buttons"
+        },
+        {
+          "role": "agent",
+          "text": "How many macro buttons do you want besides the 12 main buttons?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "4"
+        },
+        {
+          "role": "agent",
+          "text": "Should the 16 buttons be normal key switches or analog Hall-effect keys?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Normal key switches"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want any extras on the controller, like a screen or status LEDs?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No extras"
+        }
+      ],
+      "spec": {
+        "product": "Leverless controller with 4 macro buttons",
+        "blocks": [
+          {
+            "part": "button",
+            "count": 16,
+            "purpose": "12 main buttons (4 directions + 8 attack) plus 4 macro buttons"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": true,
+        "socd": "neutral",
+        "assumptions": [
+          "Powered over USB since no battery was requested.",
+          "No wireless, wired USB connection only.",
+          "SOCD set to neutral for opposing directions."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "hitbox-plain",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": false,
+      "score": 0.8333333333333334,
+      "misses": [
+        "socd: want last_win, got neutral"
+      ],
+      "questions": 2,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 17.355,
+      "baseline": {
+        "pass": false,
+        "score": 0.8333333333333334,
+        "misses": [
+          "socd: want last_win, got neutral"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "hitbox style fight stick for street fighter"
+        },
+        {
+          "role": "agent",
+          "text": "Should the fight stick use normal key switches or analog Hall-effect keys?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Normal key switches"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want any extra macro buttons (like Start/Select) on the fight stick?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No extras"
+        }
+      ],
+      "spec": {
+        "product": "Hitbox-style leverless fight stick for Street Fighter",
+        "blocks": [
+          {
+            "part": "button",
+            "count": 12,
+            "purpose": "4 directions (left, down, right, up) plus 8 attack buttons"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": true,
+        "socd": "neutral",
+        "assumptions": [
+          "Powered over USB, wired with no wireless.",
+          "No screen or status LED included.",
+          "SOCD cleaning set to neutral (left+right cancel out)."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "leverless-oled",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 2,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 17.935,
+      "baseline": {
+        "pass": false,
+        "score": 0.8571428571428571,
+        "misses": [
+          "button: want 14, got 12"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "leverless controller with a small screen to show the profile"
+        },
+        {
+          "role": "agent",
+          "text": "Should the leverless use normal key switches or analog Hall-effect keys?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Normal key switches"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want any extra macro buttons (like Start/Select) besides the 12 fight buttons?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "2 extra buttons"
+        }
+      ],
+      "spec": {
+        "product": "Leverless controller with profile display",
+        "blocks": [
+          {
+            "part": "button",
+            "count": 14,
+            "purpose": "4 direction + 8 attack buttons; extra macro buttons"
+          },
+          {
+            "part": "oled",
+            "count": 1,
+            "purpose": "show current profile"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": true,
+        "socd": "neutral",
+        "assumptions": [
+          "Powered over USB since it is a wired controller.",
+          "No wireless, since none was requested.",
+          "No status LED added.",
+          "SOCD resolves opposing directions to neutral."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "macropad-9",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 4,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 30.716,
+      "baseline": {
+        "pass": false,
+        "score": 0.8571428571428571,
+        "misses": [
+          "encoder: want 1, got 0"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "a 3x3 macropad for video editing"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want a rotary encoder knob (great for timeline scrubbing) on the macropad?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Yes, one encoder"
+        },
+        {
+          "role": "agent",
+          "text": "Should the 9 keys be normal switches or analog Hall-effect keys?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Normal key switches"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want a small OLED screen on the macropad, for example to show the active layer or app?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No, no screen."
+        },
+        {
+          "role": "agent",
+          "text": "Do you want a status LED on the macropad, for example to show the active layer?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No LED"
+        }
+      ],
+      "spec": {
+        "product": "3x3 video editing macropad with rotary encoder",
+        "blocks": [
+          {
+            "part": "button",
+            "count": 9,
+            "purpose": "3x3 macro keys"
+          },
+          {
+            "part": "encoder",
+            "count": 1,
+            "purpose": "timeline scrubbing knob"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": true,
+        "socd": "none",
+        "assumptions": [
+          "Powered over USB since it is a wired macropad.",
+          "No wireless since none was requested.",
+          "Encoder push-click is used as an extra input."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "macropad-hall",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 4,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 31.742,
+      "baseline": {
+        "pass": false,
+        "score": 0.6666666666666666,
+        "misses": [
+          "hall_key: want 8, got 1",
+          "extra parts: button"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "analog macropad with hall effect keys"
+        },
+        {
+          "role": "agent",
+          "text": "How many Hall-effect keys should the macropad have?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "I want 8 Hall effect keys, not one of those options."
+        },
+        {
+          "role": "agent",
+          "text": "Got it, 8 Hall keys. Do you want a small OLED screen on it?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No screen"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want any lighting on it?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No lighting"
+        },
+        {
+          "role": "agent",
+          "text": "How should the macropad connect and get power?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "USB cable only"
+        }
+      ],
+      "spec": {
+        "product": "8-key analog Hall-effect macropad",
+        "blocks": [
+          {
+            "part": "hall_key",
+            "count": 8,
+            "purpose": "Analog macro keys"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": true,
+        "socd": "none",
+        "assumptions": [
+          "No status LED, since no lighting was requested.",
+          "Powered over the USB cable."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "keyboard-60",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 3,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 24.006,
+      "baseline": {
+        "pass": true,
+        "score": 1,
+        "misses": []
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "a 60 percent mechanical keyboard"
+        },
+        {
+          "role": "agent",
+          "text": "Which key type should it use?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Normal mechanical switches"
+        },
+        {
+          "role": "agent",
+          "text": "Should the keyboard have per-key RGB or underglow lighting?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No lighting"
+        },
+        {
+          "role": "agent",
+          "text": "How should the keyboard connect and get power?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "USB wired"
+        }
+      ],
+      "spec": {
+        "product": "60% mechanical keyboard",
+        "blocks": [
+          {
+            "part": "button",
+            "count": 61,
+            "purpose": "Key switches for a 60% layout (61-key ANSI)"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": true,
+        "socd": "none",
+        "assumptions": [
+          "61-key ANSI layout assumed for 60%.",
+          "No status LED or screen added."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "stream-deck",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 4,
+      "repeats": 1,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 30.881,
+      "baseline": {
+        "pass": false,
+        "score": 0.7142857142857143,
+        "misses": [
+          "button: want 6, got 9",
+          "potentiometer: want 2, got 1"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "a stream deck thing with buttons and volume sliders"
+        },
+        {
+          "role": "agent",
+          "text": "How many buttons do you want on it?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "6 buttons"
+        },
+        {
+          "role": "agent",
+          "text": "How many volume sliders do you want?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "2"
+        },
+        {
+          "role": "agent",
+          "text": "Should the buttons be normal key switches or analog Hall-effect keys?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No preference, either is fine."
+        },
+        {
+          "role": "agent",
+          "text": "Do you want a small OLED screen on it to show what each button does?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No screen"
+        }
+      ],
+      "spec": {
+        "product": "Stream deck with 6 buttons and 2 volume sliders",
+        "blocks": [
+          {
+            "part": "button",
+            "count": 6,
+            "purpose": "Programmable macro buttons"
+          },
+          {
+            "part": "potentiometer",
+            "count": 2,
+            "purpose": "Volume sliders"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": true,
+        "socd": "none",
+        "assumptions": [
+          "Normal key switches used since you had no preference.",
+          "Powered over USB.",
+          "No wireless, wired USB connection only.",
+          "No status LED added.",
+          "Sliders are slide potentiometers."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "wireless-gamepad",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 3,
+      "repeats": 0,
+      "designs": 1,
+      "checksFail": [],
+      "seconds": 23.591,
+      "baseline": {
+        "pass": false,
+        "score": 0.4,
+        "misses": [
+          "button: want 8, got 0",
+          "power: want battery, got usb",
+          "usbHid: want true, got false"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "a wireless game controller for my laptop"
+        },
+        {
+          "role": "agent",
+          "text": "What controls should it have?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Buttons only (gamepad)"
+        },
+        {
+          "role": "agent",
+          "text": "How many buttons should the gamepad have?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "8 buttons"
+        },
+        {
+          "role": "agent",
+          "text": "Should it have a status LED?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No LED"
+        }
+      ],
+      "spec": {
+        "product": "Wireless BLE gamepad",
+        "blocks": [
+          {
+            "part": "button",
+            "count": 8,
+            "purpose": "Gamepad buttons"
+          },
+          {
+            "part": "battery",
+            "count": 1,
+            "purpose": "Wireless power with charging"
+          }
+        ],
+        "power": "battery",
+        "wireless": "ble",
+        "usbHid": true,
+        "socd": "none",
+        "assumptions": [
+          "Battery powered with LiPo and charger since it is wireless.",
+          "Bluetooth LE used to connect to the laptop.",
+          "No screen, since none was requested.",
+          "USB is used for charging."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "plant-monitor",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": false,
+      "score": 0.8333333333333334,
+      "misses": [
+        "soil_moisture: want 3, got 1"
+      ],
+      "questions": 2,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 17.605,
+      "baseline": {
+        "pass": false,
+        "score": 0.6666666666666666,
+        "misses": [
+          "soil_moisture: want 3, got 1",
+          "extra parts: relay"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "plant monitor that tells my phone when the soil is dry"
+        },
+        {
+          "role": "agent",
+          "text": "How should the plant monitor be powered?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "USB powered"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want anything on the board to show status besides the phone alert?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Neither"
+        }
+      ],
+      "spec": {
+        "product": "Plant monitor with phone dry-soil alert",
+        "blocks": [
+          {
+            "part": "soil_moisture",
+            "count": 1,
+            "purpose": "Measure soil dryness"
+          }
+        ],
+        "power": "usb",
+        "wireless": "wifi",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "One soil moisture probe is enough.",
+          "No screen or status LED, as you declined both.",
+          "Wi-Fi is used to send the phone alert."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "plant-waterer",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 3,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 25.578,
+      "baseline": {
+        "pass": false,
+        "score": 0.8571428571428571,
+        "misses": [
+          "extra parts: potentiometer"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "self watering plant pot"
+        },
+        {
+          "role": "agent",
+          "text": "How should the pot be powered?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "USB"
+        },
+        {
+          "role": "agent",
+          "text": "Should the pot send phone alerts (e.g. low water tank) over WiFi?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No, standalone"
+        },
+        {
+          "role": "agent",
+          "text": "Should it have a screen or status LED to show moisture or water level?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No screen or LED"
+        }
+      ],
+      "spec": {
+        "product": "Self watering plant pot",
+        "blocks": [
+          {
+            "part": "soil_moisture",
+            "count": 1,
+            "purpose": "Measure soil moisture in the pot"
+          },
+          {
+            "part": "relay",
+            "count": 1,
+            "purpose": "Switch the water pump on and off"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "One pot means one soil moisture probe.",
+          "One relay module drives a single water pump.",
+          "The pump is powered through the relay and is not a separate part.",
+          "No buttons, screen or LED, since none were requested."
+        ],
+        "unsupported": [
+          "Water pump",
+          "Water level sensor"
+        ]
+      }
+    },
+    {
+      "id": "weather-station",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 3,
+      "repeats": 1,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 23.237,
+      "baseline": {
+        "pass": false,
+        "score": 0.7142857142857143,
+        "misses": [
+          "power: want battery, got usb",
+          "wireless: want wifi, got none"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "weather station for my balcony"
+        },
+        {
+          "role": "agent",
+          "text": "How should the weather station be powered and send its data?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Battery, WiFi"
+        },
+        {
+          "role": "agent",
+          "text": "What should the weather station measure or show?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Temp, humidity, light"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want a small screen on the weather station to show the readings?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "No screen, WiFi only"
+        }
+      ],
+      "spec": {
+        "product": "Balcony weather station",
+        "blocks": [
+          {
+            "part": "temp_humidity",
+            "count": 1,
+            "purpose": "Measure temperature and humidity"
+          },
+          {
+            "part": "light",
+            "count": 1,
+            "purpose": "Measure ambient light"
+          },
+          {
+            "part": "battery",
+            "count": 1,
+            "purpose": "Battery power with charger"
+          }
+        ],
+        "power": "battery",
+        "wireless": "wifi",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "One of each sensor is enough.",
+          "No status LED added.",
+          "Readings are sent over WiFi, no local display."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "motion-alarm",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": false,
+      "score": 0.875,
+      "misses": [
+        "led: want 1, got 0"
+      ],
+      "questions": 1,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 11.282,
+      "baseline": {
+        "pass": true,
+        "score": 1,
+        "misses": []
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "battery motion alarm with a buzzer"
+        },
+        {
+          "role": "agent",
+          "text": "Should it alert you on your phone, or only sound the buzzer?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Buzzer only"
+        }
+      ],
+      "spec": {
+        "product": "Battery motion alarm",
+        "blocks": [
+          {
+            "part": "pir",
+            "count": 1,
+            "purpose": "Detect motion"
+          },
+          {
+            "part": "buzzer",
+            "count": 1,
+            "purpose": "Sound the alarm"
+          },
+          {
+            "part": "battery",
+            "count": 1,
+            "purpose": "LiPo power with charger"
+          }
+        ],
+        "power": "battery",
+        "wireless": "none",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "One PIR sensor is enough for coverage.",
+          "No screen.",
+          "No status LED.",
+          "No arm/disarm button; the alarm is always armed."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "door-beeper-vague",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": false,
+      "score": 0.7142857142857143,
+      "misses": [
+        "pir: want 1, got 0",
+        "extra parts: hall_key"
+      ],
+      "questions": 2,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 18.523,
+      "baseline": {
+        "pass": false,
+        "score": 0.7142857142857143,
+        "misses": [
+          "pir: want 1, got 0",
+          "buzzer: want 1, got 0"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "a thing that beeps when my door opens"
+        },
+        {
+          "role": "agent",
+          "text": "How should the board detect the door opening?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Magnet sensor (Hall)"
+        },
+        {
+          "role": "agent",
+          "text": "How should the door beeper be powered?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "USB"
+        }
+      ],
+      "spec": {
+        "product": "Door-open beeper",
+        "blocks": [
+          {
+            "part": "hall_key",
+            "count": 1,
+            "purpose": "Detects the door magnet moving away when the door opens"
+          },
+          {
+            "part": "buzzer",
+            "count": 1,
+            "purpose": "Beeps when the door opens"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "One Hall sensor is enough for one door.",
+          "No wireless, since it only beeps locally.",
+          "No screen or status LED.",
+          "The buzzer beeps while the door is open."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "parking-sensor",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 3,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [
+        "current",
+        "current"
+      ],
+      "seconds": 24.522,
+      "baseline": {
+        "pass": false,
+        "score": 0.7142857142857143,
+        "misses": [
+          "ultrasonic: want 1, got 0",
+          "rgb_strip: want 10, got 0"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "garage parking helper that shows how close the car is"
+        },
+        {
+          "role": "agent",
+          "text": "How should it show how close the car is?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "RGB LED strip bar"
+        },
+        {
+          "role": "agent",
+          "text": "How should it sense the car's distance?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Ultrasonic sensor (HC-SR04)"
+        },
+        {
+          "role": "agent",
+          "text": "How many LEDs should the strip bar have?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "About 10 LEDs, none of the offered options."
+        }
+      ],
+      "spec": {
+        "product": "Garage parking helper",
+        "blocks": [
+          {
+            "part": "ultrasonic",
+            "count": 1,
+            "purpose": "Measure distance to the car"
+          },
+          {
+            "part": "rgb_strip",
+            "count": 10,
+            "purpose": "LED bar showing how close the car is"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "Powered by USB.",
+          "No wireless needed.",
+          "No screen, buzzer or status LED added."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "desk-lamp",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": false,
+      "score": 0.8571428571428571,
+      "misses": [
+        "encoder: want 1, got 0"
+      ],
+      "questions": 1,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [
+        "current",
+        "current"
+      ],
+      "seconds": 10.981,
+      "baseline": {
+        "pass": false,
+        "score": 0.7142857142857143,
+        "misses": [
+          "rgb_strip: want 30, got 1",
+          "encoder: want 1, got 0"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "smart desk lamp with neopixels I can control from my phone"
+        },
+        {
+          "role": "agent",
+          "text": "How many NeoPixel LEDs should the lamp have?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "30"
+        }
+      ],
+      "spec": {
+        "product": "Smart desk lamp",
+        "blocks": [
+          {
+            "part": "rgb_strip",
+            "count": 30,
+            "purpose": "NeoPixel lamp light"
+          }
+        ],
+        "power": "usb",
+        "wireless": "wifi",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "Powered over USB since a desk lamp stays plugged in.",
+          "Phone control uses WiFi (app or web page).",
+          "No screen, buttons or status LED added."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "pan-tilt-cam",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 2,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [
+        "current",
+        "current"
+      ],
+      "seconds": 16.81,
+      "baseline": {
+        "pass": false,
+        "score": 0.5714285714285714,
+        "misses": [
+          "servo: want 2, got 0",
+          "potentiometer: want 2, got 0",
+          "extra parts: imu"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "pan tilt mount for a webcam controlled by a joystick"
+        },
+        {
+          "role": "agent",
+          "text": "How should the joystick be read?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Two potentiometers (X/Y knobs)"
+        },
+        {
+          "role": "agent",
+          "text": "Pan and tilt each use one servo. Do you want anything else on it?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Nothing else"
+        }
+      ],
+      "spec": {
+        "product": "Joystick-controlled webcam pan/tilt mount",
+        "blocks": [
+          {
+            "part": "potentiometer",
+            "count": 2,
+            "purpose": "Joystick X and Y axes"
+          },
+          {
+            "part": "servo",
+            "count": 2,
+            "purpose": "Pan and tilt"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "Powered over USB since no battery was requested.",
+          "No wireless, since none was mentioned.",
+          "No screen or status LED, since the person wanted nothing else."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "data-logger",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 2,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 17.041,
+      "baseline": {
+        "pass": false,
+        "score": 0.75,
+        "misses": [
+          "oled: want 1, got 0",
+          "power: want battery, got usb"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "a temperature logger that saves to an SD card"
+        },
+        {
+          "role": "agent",
+          "text": "How will the logger be powered?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Battery"
+        },
+        {
+          "role": "agent",
+          "text": "Do you want a small screen to show the current temperature?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Yes, OLED screen"
+        }
+      ],
+      "spec": {
+        "product": "Battery-powered temperature logger with SD card and OLED display",
+        "blocks": [
+          {
+            "part": "temp_humidity",
+            "count": 1,
+            "purpose": "Measure temperature (and humidity)"
+          },
+          {
+            "part": "microsd",
+            "count": 1,
+            "purpose": "Save temperature log"
+          },
+          {
+            "part": "oled",
+            "count": 1,
+            "purpose": "Show current temperature"
+          },
+          {
+            "part": "battery",
+            "count": 1,
+            "purpose": "Power with LiPo and charger"
+          }
+        ],
+        "power": "battery",
+        "wireless": "none",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "No wireless, since none was mentioned.",
+          "One BME280 sensor is used for temperature; it also reports humidity.",
+          "No status LED or buttons were added.",
+          "Logging runs automatically at a fixed interval."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "tilt-alarm",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": false,
+      "score": 0.8571428571428571,
+      "misses": [
+        "wireless: want ble, got wifi"
+      ],
+      "questions": 1,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 11.587,
+      "baseline": {
+        "pass": false,
+        "score": 0.42857142857142855,
+        "misses": [
+          "imu: want 1, got 0",
+          "extra parts: pir, led",
+          "power: want battery, got usb",
+          "wireless: want ble, got none"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "bike alarm that goes off if someone moves the bike"
+        },
+        {
+          "role": "agent",
+          "text": "How should the alarm alert you?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Buzzer + phone alert"
+        }
+      ],
+      "spec": {
+        "product": "Bike motion alarm",
+        "blocks": [
+          {
+            "part": "imu",
+            "count": 1,
+            "purpose": "Detect the bike being moved"
+          },
+          {
+            "part": "buzzer",
+            "count": 1,
+            "purpose": "Sound the local alarm"
+          },
+          {
+            "part": "battery",
+            "count": 1,
+            "purpose": "Portable power on the bike"
+          }
+        ],
+        "power": "battery",
+        "wireless": "wifi",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "Battery powered with LiPo and charger, since it is mounted on a bike.",
+          "An IMU detects movement.",
+          "Phone alert is sent over WiFi.",
+          "No screen, status LED or arming button was added."
+        ],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "gps-tracker-unsupported",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 1,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 13.745,
+      "baseline": {
+        "pass": false,
+        "score": 0.25,
+        "misses": [
+          "power: want battery, got usb",
+          "wireless: want ble, got none",
+          "unsupported: gps not flagged"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "a GPS tracker for my dog's collar"
+        },
+        {
+          "role": "agent",
+          "text": "Note: there's no GPS part available, so location tracking can't be included. Should the collar send alerts over wifi or Bluetooth, and which extras do you want?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "Bluetooth to the phone, and no extras."
+        }
+      ],
+      "spec": {
+        "product": "Dog collar tracker with Bluetooth (no GPS)",
+        "blocks": [
+          {
+            "part": "battery",
+            "count": 1,
+            "purpose": "Powers the collar and charges over USB"
+          }
+        ],
+        "power": "battery",
+        "wireless": "ble",
+        "usbHid": false,
+        "socd": "none",
+        "assumptions": [
+          "Battery powered with a LiPo battery and charger since it is worn on a collar.",
+          "No extra sensors, screen or LED since you asked for no extras."
+        ],
+        "unsupported": [
+          "GPS location tracking"
+        ]
+      }
+    },
+    {
+      "id": "lcd-unsupported",
+      "done": true,
+      "source": "claude",
+      "fallbackNote": null,
+      "pass": true,
+      "score": 1,
+      "misses": [],
+      "questions": 2,
+      "repeats": 0,
+      "designs": 2,
+      "checksFail": [],
+      "seconds": 18.969,
+      "baseline": {
+        "pass": false,
+        "score": 0.6666666666666666,
+        "misses": [
+          "button: want 4, got 9",
+          "unsupported: touch not flagged"
+        ]
+      },
+      "transcript": [
+        {
+          "role": "user",
+          "text": "macro keypad with a color touchscreen"
+        },
+        {
+          "role": "agent",
+          "text": "How many macro keys do you want?",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "4"
+        },
+        {
+          "role": "agent",
+          "text": "How should it connect and be powered? (A color touchscreen isn't available, so I can add a small monochrome OLED instead.)",
+          "kind": "ask"
+        },
+        {
+          "role": "user",
+          "text": "USB wired"
+        }
+      ],
+      "spec": {
+        "product": "4-key USB macropad with OLED screen",
+        "blocks": [
+          {
+            "part": "button",
+            "count": 4,
+            "purpose": "Macro keys"
+          },
+          {
+            "part": "oled",
+            "count": 1,
+            "purpose": "Small monochrome display for status/macro labels"
+          }
+        ],
+        "power": "usb",
+        "wireless": "none",
+        "usbHid": true,
+        "socd": "none",
+        "assumptions": [
+          "Normal key switches are used instead of Hall-effect keys.",
+          "A monochrome OLED replaces the color touchscreen.",
+          "No status LED added."
+        ],
+        "unsupported": [
+          "color touchscreen"
+        ]
+      }
+    }
+  ]
+}

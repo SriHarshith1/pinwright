@@ -69,10 +69,23 @@ npm run eval -- --provider ollama --model qwen3
 
 Results go to `evals/results/` as JSON (with transcripts) and a markdown table.
 
+Latest run (2026-12-05, 20 cases, Claude Haiku 5.5 as the simulated user):
+
+| Metric | Sonnet 5.5 | Haiku 5.5 | Offline parser |
+|---|---|---|---|
+| Specs exact (pass) | 14 of 20 (70%) | 13 of 20 (65%) | 2 of 20 (10%) |
+| Field score | 95% | 95% | 71% |
+| Questions per case | 2.4 | 4.0 | 0 |
+| Specs that gave a board | 20 of 20 | 20 of 20 | – |
+
+Both models miss the same 4 cases: `plant-monitor` (they never ask how many pots, so they assume 1 probe),
+`hitbox-plain` (neutral SOCD instead of last-input-wins), `desk-lamp` (no knob) and `door-beeper-vague`.
+
 ### Board evals
 
 `npm run eval:board` checks that each board works, with no LLM. It builds boards from the 20 cases, 10 templates
-and random specs (`--random 300 --seed 1`), and checks every variant:
+and random specs (`--random 300 --seed 1`), and checks every variant. With `--random 2000` it checks 3,109 boards
+from 2,030 specs with 0 findings (60 specs fit no chip).
 
 - **Stimulus:** press each button, press direction pairs, sweep each analog part, switch each output, turn each encoder.
 - **Oracle:** sources that must agree. The netlist is traced by pads (never by net names). The firmware is parsed
