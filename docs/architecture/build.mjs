@@ -4,7 +4,8 @@ import { writeFileSync } from "node:fs";
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const out = [];
-const box = (x, y, w, h, c = 4) => `M${x + c},${y}H${x + w - c}V${y + c}H${x + w}V${y + h - c}H${x + w - c}V${y + h}H${x + c}V${y + h - c}H${x}V${y + c}H${x + c}Z`;
+// Rounded rectangle path (c = corner radius).
+const box = (x, y, w, h, c = 8) => `M${x + c},${y}H${x + w - c}A${c},${c} 0 0 1 ${x + w},${y + c}V${y + h - c}A${c},${c} 0 0 1 ${x + w - c},${y + h}H${x + c}A${c},${c} 0 0 1 ${x},${y + h - c}V${y + c}A${c},${c} 0 0 1 ${x + c},${y}Z`;
 
 // lines: first line bold title, rest plain. "**a** b" marks a bold lead in a line.
 function text(x, y, lines, { anchor = "middle", size = 15, lh = 20.4 } = {}) {
@@ -24,15 +25,9 @@ function loop(x, y, w, h, title) {
   out.push(`<path class="loop" d="${box(x, y, w, h)}"/>`);
   text(x + 14, y + 26, [title], { anchor: "start" });
 }
-// Pixel diamond like Tappy's: stepped edges.
+// Decision diamond.
 function diamond(kind, cx, cy, hw, hh, label) {
-  const steps = 11, pts = [];
-  const sx = hw / steps, sy = hh / steps;
-  for (let i = 0; i < steps; i++) pts.push([cx + i * sx, cy - hh + i * sy], [cx + (i + 1) * sx, cy - hh + i * sy]);
-  for (let i = 0; i < steps; i++) pts.push([cx + hw - i * sx, cy + i * sy], [cx + hw - (i + 1) * sx, cy + i * sy]);
-  for (let i = 0; i < steps; i++) pts.push([cx - i * sx, cy + hh - i * sy], [cx - (i + 1) * sx, cy + hh - i * sy]);
-  for (let i = 0; i < steps; i++) pts.push([cx - hw + i * sx, cy - i * sy], [cx - hw + (i + 1) * sx, cy - i * sy]);
-  out.push(`<path class="n ${kind}" d="M${pts.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join("L")}Z"/>`);
+  out.push(`<path class="n ${kind}" d="M${cx},${cy - hh}L${cx + hw},${cy}L${cx},${cy + hh}L${cx - hw},${cy}Z" stroke-linejoin="round"/>`);
   text(cx, cy + 5, [label]);
 }
 // Edge from a list of points; arrowhead at the end unless head = false.
@@ -192,7 +187,7 @@ writeFileSync(new URL("./index.html", import.meta.url), html);
 const css = html.match(/svg\.flow \.b[\s\S]*?(?=<\/style>)/)[0]
   .replace(/var\(--(\w+)\)/g, (_, v) => ({ paper: "#fbfaff", model: "#e2d6ff", line: "#cfc3f2", ink: "#2b2140", muted: "#5d5575", peach: "#ffe0d9", mint: "#d6f1e2" })[v]);
 const legend = [["model", "A model answers"], ["code", "Code does it"], ["ask", "You"], ["free", "Files you get"]]
-  .map(([k, t], i) => `<path class="n ${k}" d="${box(20 + i * 190, 1574, 16, 16, 0)}"/><text x="${44 + i * 190}" y="1587" font-size="15">${t}</text>`).join("");
+  .map(([k, t], i) => `<path class="n ${k}" d="${box(20 + i * 190, 1574, 16, 16, 3)}"/><text x="${44 + i * 190}" y="1587" font-size="15">${t}</text>`).join("");
 const standalone = svg
   .replace('<svg class="flow" viewBox="0 -6 1140 1566"', '<svg class="flow" xmlns="http://www.w3.org/2000/svg" width="1140" height="1612" viewBox="0 -6 1140 1612"')
   .replace("</desc>", `</desc>\n<style>svg.flow { font-family: "Atkinson Hyperlegible", "Segoe UI", Helvetica, Arial, sans-serif; } svg.flow text { fill: #2b2140; } ${css}</style>\n<rect x="0" y="-6" width="1140" height="1612" fill="#fbfaff"/>`)
