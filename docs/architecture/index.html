@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinwright: how it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@600&display=swap" rel="stylesheet">
+<style>
+:root { --paper:#fbfaff; --model:#e2d6ff; --line:#cfc3f2; --ink:#2b2140; --muted:#5d5575; --peach:#ffe0d9; --mint:#d6f1e2; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+h1 { font-family: "Chakra Petch", sans-serif; font-weight: 600; font-size: 2rem; margin: 0 0 .25rem; }
+p.sub { margin: 0 0 1.5rem; color: var(--muted); font-size: 1.0625rem; max-width: 46rem; }
+.legend { list-style: none; padding: 0; margin: 0 0 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.legend li { display: flex; align-items: center; gap: .5rem; }
+.sw { width: 1rem; height: 1rem; border: 2px solid var(--ink); }
+.sw.model { background: var(--model); } .sw.code { background: #fff; } .sw.ask { background: var(--peach); } .sw.free { background: var(--mint); }
+.scroll { overflow-x: auto; }
+svg.flow { width: 100%; min-width: 900px; height: auto; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+svg.flow text { fill: var(--ink); }
+svg.flow .b { font-weight: 700; }
+svg.flow .n { stroke: var(--ink); stroke-width: 2; }
+svg.flow .code { fill: #fff; } svg.flow .model { fill: var(--model); } svg.flow .ask { fill: var(--peach); } svg.flow .free { fill: var(--mint); }
+svg.flow .loop { fill: #f4f0ff; stroke: var(--line); stroke-width: 2; }
+svg.flow .edge { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg.flow .dash { stroke-dasharray: 6 5; }
+svg.flow .head { fill: var(--ink); }
+svg.flow .lbl { fill: var(--muted); font-weight: 700; paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<main>
+<h1>How Pinwright works</h1>
+<p class="sub">A model only talks with you and fills in the spec. Plain code makes every electrical decision, writes the files and checks the board.</p>
+<ul class="legend" aria-label="Colour key">
+<li><span class="sw model"></span>A model answers</li>
+<li><span class="sw code"></span>Code does it</li>
+<li><span class="sw ask"></span>You</li>
+<li><span class="sw free"></span>Files you get</li>
+</ul>
+<div class="scroll">
+<svg class="flow" viewBox="0 -6 1140 1566" role="img" aria-labelledby="t d">
+<title id="t">How Pinwright works, with its tech stack</title>
+<desc id="d">Flowchart. A device description goes to a Node server. The chat agent builds a prompt and calls a model through the LLM layer: the Claude Agent SDK or any OpenAI-compatible API, with a JSON schema. If no model answers, an offline parser makes the spec. Until the spec is complete, the agent asks questions with answer chips. The spec goes to a plain JavaScript solver that expands parts, picks microcontrollers, assigns pins, builds the netlist, places parts and runs checks, once per variant. Each variant gives KiCad 8 files, Arduino firmware, a Wokwi file and a bill of materials. The page shows a board view and a pin-level simulator. Chat and board evals check the system.</desc>
+<path class="n ask" d="M459,0H701V4H705V58H701V62H459V58H455V4H459Z"/>
+<text x="580" y="26.4" font-size="14" text-anchor="middle"><tspan class="b">Describe a device</tspan></text>
+<text x="580" y="45.4" font-size="14" text-anchor="middle">“a plant monitor that waters itself”</text>
+<path class="edge" d="M580,62L580,94"/>
+<path class="head" d="M580,102L575,93L585,93Z"/>
+<path class="n code" d="M399,102H761V106H765V160H761V164H399V160H395V106H399Z"/>
+<text x="580" y="128.4" font-size="14" text-anchor="middle"><tspan class="b">Node server (node:http, no framework)</tspan></text>
+<text x="580" y="147.4" font-size="14" text-anchor="middle">POST /api/chat · POST /api/solve · GET /api/llm</text>
+<path class="n code" d="M834,92H1126V96H1130V170H1126V174H834V170H830V96H834Z"/>
+<text x="980" y="118.9" font-size="14" text-anchor="middle"><tspan class="b">Model picker (in the page)</tspan></text>
+<text x="980" y="137.9" font-size="14" text-anchor="middle">Provider and model: localStorage</text>
+<text x="980" y="156.9" font-size="14" text-anchor="middle">API key: sessionStorage, per request</text>
+<path class="edge dash" d="M830,133L773,133"/>
+<path class="head" d="M765,133L774,128L774,138Z"/>
+<path class="edge" d="M580,164L580,196"/>
+<path class="head" d="M580,204L575,195L585,195Z"/>
+<path class="n code" d="M384,204H776V208H780V282H776V286H384V282H380V208H384Z"/>
+<text x="580" y="230.9" font-size="14" text-anchor="middle"><tspan class="b">Chat agent (agent.js)</tspan></text>
+<text x="580" y="249.9" font-size="14" text-anchor="middle">System prompt + part catalog + chat so far</text>
+<text x="580" y="268.9" font-size="14" text-anchor="middle">Reply must match a Zod schema: ask or spec</text>
+<path class="edge" d="M580,286L580,302"/>
+<path class="head" d="M580,310L575,301L585,301Z"/>
+<path class="n code" d="M580.0,310.0L590.9,310.0L590.9,314.5L601.8,314.5L601.8,319.1L612.7,319.1L612.7,323.6L623.6,323.6L623.6,328.2L634.5,328.2L634.5,332.7L645.5,332.7L645.5,337.3L656.4,337.3L656.4,341.8L667.3,341.8L667.3,346.4L678.2,346.4L678.2,350.9L689.1,350.9L689.1,355.5L700.0,355.5L700.0,360.0L689.1,360.0L689.1,364.5L678.2,364.5L678.2,369.1L667.3,369.1L667.3,373.6L656.4,373.6L656.4,378.2L645.5,378.2L645.5,382.7L634.5,382.7L634.5,387.3L623.6,387.3L623.6,391.8L612.7,391.8L612.7,396.4L601.8,396.4L601.8,400.9L590.9,400.9L590.9,405.5L580.0,405.5L580.0,410.0L569.1,410.0L569.1,405.5L558.2,405.5L558.2,400.9L547.3,400.9L547.3,396.4L536.4,396.4L536.4,391.8L525.5,391.8L525.5,387.3L514.5,387.3L514.5,382.7L503.6,382.7L503.6,378.2L492.7,378.2L492.7,373.6L481.8,373.6L481.8,369.1L470.9,369.1L470.9,364.5L460.0,364.5L460.0,360.0L470.9,360.0L470.9,355.5L481.8,355.5L481.8,350.9L492.7,350.9L492.7,346.4L503.6,346.4L503.6,341.8L514.5,341.8L514.5,337.3L525.5,337.3L525.5,332.7L536.4,332.7L536.4,328.2L547.3,328.2L547.3,323.6L558.2,323.6L558.2,319.1L569.1,319.1L569.1,314.5L580.0,314.5Z"/>
+<text x="580" y="365.0" font-size="15" text-anchor="middle"><tspan class="b">Model reachable?</tspan></text>
+<path class="edge" d="M460,360L298,360"/>
+<path class="head" d="M290,360L299,355L299,365Z"/>
+<text class="lbl" x="375" y="351" font-size="13" text-anchor="middle">no</text>
+<path class="n code" d="M34,318H286V322H290V398H286V402H34V398H30V322H34Z"/>
+<text x="160" y="345.9" font-size="14" text-anchor="middle"><tspan class="b">Offline parser (spec.js)</tspan></text>
+<text x="160" y="364.9" font-size="14" text-anchor="middle">Keyword rules make the spec</text>
+<text x="160" y="383.9" font-size="14" text-anchor="middle">The page shows an offline badge</text>
+<path class="edge" d="M580,410L580,442"/>
+<path class="head" d="M580,450L575,441L585,441Z"/>
+<text class="lbl" x="590" y="434" font-size="13" text-anchor="start">yes</text>
+<path class="loop" d="M294,450H866V454H870V596H866V600H294V596H290V454H294Z"/>
+<text x="304" y="476.0" font-size="15" text-anchor="start"><tspan class="b">LLM layer (llm.js): one prompt and schema for all</tspan></text>
+<path class="n model" d="M310,488H570V492H574V584H570V588H310V584H306V492H310Z"/>
+<text x="440" y="514.3" font-size="14" text-anchor="middle"><tspan class="b">Claude Agent SDK</tspan></text>
+<text x="440" y="533.4" font-size="14" text-anchor="middle">Haiku by default</text>
+<text x="440" y="552.4" font-size="14" text-anchor="middle">Claude Code login or API key</text>
+<text x="440" y="571.5" font-size="14" text-anchor="middle">outputFormat: json_schema</text>
+<path class="n model" d="M590,488H850V492H854V584H850V588H590V584H586V492H590Z"/>
+<text x="720" y="514.3" font-size="14" text-anchor="middle"><tspan class="b">OpenAI-compatible API</tspan></text>
+<text x="720" y="533.4" font-size="14" text-anchor="middle">OpenAI, Gemini, OpenRouter,</text>
+<text x="720" y="552.4" font-size="14" text-anchor="middle">Ollama or any URL</text>
+<text x="720" y="571.5" font-size="14" text-anchor="middle">response_format: json_schema</text>
+<path class="edge" d="M580,600L580,612"/>
+<path class="head" d="M580,620L575,611L585,611Z"/>
+<path class="n code" d="M580.0,620.0L590.9,620.0L590.9,624.5L601.8,624.5L601.8,629.1L612.7,629.1L612.7,633.6L623.6,633.6L623.6,638.2L634.5,638.2L634.5,642.7L645.5,642.7L645.5,647.3L656.4,647.3L656.4,651.8L667.3,651.8L667.3,656.4L678.2,656.4L678.2,660.9L689.1,660.9L689.1,665.5L700.0,665.5L700.0,670.0L689.1,670.0L689.1,674.5L678.2,674.5L678.2,679.1L667.3,679.1L667.3,683.6L656.4,683.6L656.4,688.2L645.5,688.2L645.5,692.7L634.5,692.7L634.5,697.3L623.6,697.3L623.6,701.8L612.7,701.8L612.7,706.4L601.8,706.4L601.8,710.9L590.9,710.9L590.9,715.5L580.0,715.5L580.0,720.0L569.1,720.0L569.1,715.5L558.2,715.5L558.2,710.9L547.3,710.9L547.3,706.4L536.4,706.4L536.4,701.8L525.5,701.8L525.5,697.3L514.5,697.3L514.5,692.7L503.6,692.7L503.6,688.2L492.7,688.2L492.7,683.6L481.8,683.6L481.8,679.1L470.9,679.1L470.9,674.5L460.0,674.5L460.0,670.0L470.9,670.0L470.9,665.5L481.8,665.5L481.8,660.9L492.7,660.9L492.7,656.4L503.6,656.4L503.6,651.8L514.5,651.8L514.5,647.3L525.5,647.3L525.5,642.7L536.4,642.7L536.4,638.2L547.3,638.2L547.3,633.6L558.2,633.6L558.2,629.1L569.1,629.1L569.1,624.5L580.0,624.5Z"/>
+<text x="580" y="675.0" font-size="15" text-anchor="middle"><tspan class="b">Spec complete?</tspan></text>
+<path class="edge" d="M700,670L822,670"/>
+<path class="head" d="M830,670L821,665L821,675Z"/>
+<text class="lbl" x="765" y="661" font-size="13" text-anchor="middle">no</text>
+<path class="n ask" d="M834,628H1126V632H1130V708H1126V712H834V708H830V632H834Z"/>
+<text x="980" y="655.9" font-size="14" text-anchor="middle"><tspan class="b">Ask you with answer chips</tspan></text>
+<text x="980" y="674.9" font-size="14" text-anchor="middle">Pick a chip or type an answer</text>
+<text x="980" y="693.9" font-size="14" text-anchor="middle">Max 10 questions, or “Design it now”</text>
+<path class="edge" d="M980,628L980,245L788,245"/>
+<path class="head" d="M780,245L789,240L789,250Z"/>
+<text class="lbl" x="990" y="400" font-size="13" text-anchor="start">your answer</text>
+<path class="edge" d="M580,720L580,762"/>
+<path class="head" d="M580,770L575,761L585,761Z"/>
+<text class="lbl" x="590" y="750" font-size="13" text-anchor="start">yes</text>
+<path class="n code" d="M384,770H776V774H780V848H776V852H384V848H380V774H384Z"/>
+<text x="580" y="796.9" font-size="14" text-anchor="middle"><tspan class="b">Spec (spec.js)</tspan></text>
+<text x="580" y="815.9" font-size="14" text-anchor="middle">Catalog parts + counts, power, wireless,</text>
+<text x="580" y="834.9" font-size="14" text-anchor="middle">USB HID, SOCD · 18 part types</text>
+<path class="edge" d="M160,402L160,811L372,811"/>
+<path class="head" d="M380,811L371,806L371,816Z"/>
+<text class="lbl" x="170" y="600" font-size="13" text-anchor="start">spec</text>
+<path class="edge" d="M580,852L580,892"/>
+<path class="head" d="M580,900L575,891L585,891Z"/>
+<path class="loop" d="M24,900H1116V904H1120V1068H1116V1072H24V1068H20V904H24Z"/>
+<text x="34" y="926.0" font-size="15" text-anchor="start"><tspan class="b">Solver (src/solver, plain JS, no model): runs once per board variant</tspan></text>
+<path class="n code" d="M38,944H234V948H238V1052H234V1056H38V1052H34V948H38Z"/>
+<text x="136" y="985.9" font-size="14" text-anchor="middle"><tspan class="b">Expand parts</tspan></text>
+<text x="136" y="1004.9" font-size="14" text-anchor="middle">One instance per part</text>
+<text x="136" y="1023.9" font-size="14" text-anchor="middle">KiCad refs: SW1, J2, U1</text>
+<path class="edge" d="M238,1000L244,1000"/>
+<path class="head" d="M252,1000L243,995L243,1005Z"/>
+<path class="n code" d="M256,944H452V948H456V1052H452V1056H256V1052H252V948H256Z"/>
+<text x="354" y="976.3" font-size="14" text-anchor="middle"><tspan class="b">Pick MCUs</tspan></text>
+<text x="354" y="995.4" font-size="14" text-anchor="middle">RP2040, ESP32-S3,</text>
+<text x="354" y="1014.4" font-size="14" text-anchor="middle">ESP32-C3, ATmega32U4</text>
+<text x="354" y="1033.5" font-size="14" text-anchor="middle">→ Best fit, Budget, Wireless</text>
+<path class="edge" d="M456,1000L462,1000"/>
+<path class="head" d="M470,1000L461,995L461,1005Z"/>
+<path class="n code" d="M474,944H670V948H674V1052H670V1056H474V1052H470V948H474Z"/>
+<text x="572" y="976.3" font-size="14" text-anchor="middle"><tspan class="b">Assign pins</tspan></text>
+<text x="572" y="995.4" font-size="14" text-anchor="middle">Greedy: buses, ADC, PWM,</text>
+<text x="572" y="1014.4" font-size="14" text-anchor="middle">GPIO, then buttons</text>
+<text x="572" y="1033.5" font-size="14" text-anchor="middle">(direct or matrix)</text>
+<path class="edge" d="M674,1000L680,1000"/>
+<path class="head" d="M688,1000L679,995L679,1005Z"/>
+<path class="n code" d="M692,944H888V948H892V1052H888V1056H692V1052H688V948H692Z"/>
+<text x="790" y="976.3" font-size="14" text-anchor="middle"><tspan class="b">Build netlist</tspan></text>
+<text x="790" y="995.4" font-size="14" text-anchor="middle">Adds diodes, resistors,</text>
+<text x="790" y="1014.4" font-size="14" text-anchor="middle">I2C pull-ups, level</text>
+<text x="790" y="1033.5" font-size="14" text-anchor="middle">shifter, analog mux</text>
+<path class="edge" d="M892,1000L898,1000"/>
+<path class="head" d="M906,1000L897,995L897,1005Z"/>
+<path class="n code" d="M910,944H1106V948H1110V1052H1106V1056H910V1052H906V948H910Z"/>
+<text x="1008" y="976.3" font-size="14" text-anchor="middle"><tspan class="b">Place + check</tspan></text>
+<text x="1008" y="995.4" font-size="14" text-anchor="middle">Keys on a 19.05 mm grid</text>
+<text x="1008" y="1014.4" font-size="14" text-anchor="middle">Electrical and fit checks,</text>
+<text x="1008" y="1033.5" font-size="14" text-anchor="middle">each with a reason</text>
+<path class="edge" d="M580,1072L580,1092"/>
+<path class="edge" d="M140,1092L990,1092"/>
+<path class="edge" d="M150,1092L150,1104"/>
+<path class="head" d="M150,1112L145,1103L155,1103Z"/>
+<path class="n free" d="M29,1112H271V1116H275V1208H271V1212H29V1208H25V1116H29Z"/>
+<text x="150" y="1138.3" font-size="14" text-anchor="middle"><tspan class="b">KiCad 8 files</tspan></text>
+<text x="150" y="1157.4" font-size="14" text-anchor="middle">.kicad_pcb: parts placed,</text>
+<text x="150" y="1176.4" font-size="14" text-anchor="middle">nets on pads (ratsnest)</text>
+<text x="150" y="1195.5" font-size="14" text-anchor="middle">.net netlist · not routed</text>
+<path class="edge" d="M150,1212L150,1232"/>
+<path class="edge" d="M430,1092L430,1104"/>
+<path class="head" d="M430,1112L425,1103L435,1103Z"/>
+<path class="n free" d="M309,1112H551V1116H555V1208H551V1212H309V1208H305V1116H309Z"/>
+<text x="430" y="1138.3" font-size="14" text-anchor="middle"><tspan class="b">Arduino firmware</tspan></text>
+<text x="430" y="1157.4" font-size="14" text-anchor="middle">Templates, no model</text>
+<text x="430" y="1176.4" font-size="14" text-anchor="middle">Every pin from the solver</text>
+<text x="430" y="1195.5" font-size="14" text-anchor="middle">HID keys, SOCD, sensors</text>
+<path class="edge" d="M430,1212L430,1232"/>
+<path class="edge" d="M710,1092L710,1104"/>
+<path class="head" d="M710,1112L705,1103L715,1103Z"/>
+<path class="n free" d="M589,1112H831V1116H835V1208H831V1212H589V1208H585V1116H589Z"/>
+<text x="710" y="1147.9" font-size="14" text-anchor="middle"><tspan class="b">Wokwi diagram.json</tspan></text>
+<text x="710" y="1166.9" font-size="14" text-anchor="middle">Paste it with the sketch</text>
+<text x="710" y="1185.9" font-size="14" text-anchor="middle">into wokwi.com to run it</text>
+<path class="edge" d="M710,1212L710,1232"/>
+<path class="edge" d="M990,1092L990,1104"/>
+<path class="head" d="M990,1112L985,1103L995,1103Z"/>
+<path class="n free" d="M869,1112H1111V1116H1115V1208H1111V1212H869V1208H865V1116H869Z"/>
+<text x="990" y="1147.9" font-size="14" text-anchor="middle"><tspan class="b">BOM and cost</tspan></text>
+<text x="990" y="1166.9" font-size="14" text-anchor="middle">Parts, counts, prices</text>
+<text x="990" y="1185.9" font-size="14" text-anchor="middle">Example: ESP32-C3, $9.12</text>
+<path class="edge" d="M990,1212L990,1232"/>
+<path class="edge" d="M150,1232L990,1232"/>
+<path class="edge" d="M580,1232L580,1254"/>
+<path class="head" d="M580,1262L575,1253L585,1253Z"/>
+<path class="n code" d="M334,1262H826V1266H830V1358H826V1362H334V1358H330V1266H334Z"/>
+<text x="580" y="1288.3" font-size="14" text-anchor="middle"><tspan class="b">The page shows each variant</tspan></text>
+<text x="580" y="1307.4" font-size="14" text-anchor="middle">Board view (SVG) + pin-level simulator (sim-core.js)</text>
+<text x="580" y="1326.4" font-size="14" text-anchor="middle">Press a key: see pins go LOW and the HID report</text>
+<text x="580" y="1345.5" font-size="14" text-anchor="middle">Download the files, or change it in chat</text>
+<path class="edge dash" d="M330,1312L8,1312L8,230L372,230"/>
+<path class="head" d="M380,230L371,225L371,235Z"/>
+<text class="lbl" x="170" y="1303" font-size="13" text-anchor="middle">edit: “add an OLED”</text>
+<path class="edge dash" d="M580,1362L580,1394"/>
+<path class="head" d="M580,1402L575,1393L585,1393Z"/>
+<text class="lbl" x="590" y="1386" font-size="13" text-anchor="start">checked by</text>
+<path class="loop" d="M24,1402H1116V1406H1120V1550H1116V1554H24V1550H20V1406H24Z"/>
+<text x="34" y="1428.0" font-size="15" text-anchor="start"><tspan class="b">Evals: npm run eval (chat) · npm run eval:board (boards)</tspan></text>
+<path class="n model" d="M40,1442H560V1446H564V1538H560V1542H40V1538H36V1446H40Z"/>
+<text x="300" y="1468.3" font-size="14" text-anchor="middle"><tspan class="b">Chat evals (20 cases)</tspan></text>
+<text x="300" y="1487.4" font-size="14" text-anchor="middle">A second model plays the person from a persona</text>
+<text x="300" y="1506.4" font-size="14" text-anchor="middle">Scores the spec fields, compares with the offline parser,</text>
+<text x="300" y="1525.5" font-size="14" text-anchor="middle">counts repeated questions</text>
+<path class="n code" d="M580,1442H1100V1446H1104V1538H1100V1542H580V1538H576V1446H580Z"/>
+<text x="840" y="1468.3" font-size="14" text-anchor="middle"><tspan class="b">Board evals (no model)</tspan></text>
+<text x="840" y="1487.4" font-size="14" text-anchor="middle">Netlist traced pad to pad + firmware text + simulator</text>
+<text x="840" y="1506.4" font-size="14" text-anchor="middle">stimulus per part type: all three must agree</text>
+<text x="840" y="1525.5" font-size="14" text-anchor="middle">Mutation tests plant bugs · 3121 random boards clean</text>
+</svg>
+</div>
+</main>
+</body>
+</html>

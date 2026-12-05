@@ -21,6 +21,10 @@ Describe a microcontroller product in a chat: a leverless controller with macro 
 
 The LLM only fills the spec. Code makes every electrical decision, so a design never uses a pin the chip does not have.
 
+![How Pinwright works: the tech flowchart](docs/architecture/architecture.svg)
+
+The full flowchart is in [docs/architecture/architecture.svg](docs/architecture/architecture.svg). To rebuild it after a change, run `node docs/architecture/build.mjs`.
+
 ## Run
 
 ```sh
@@ -100,6 +104,7 @@ Variants: **Best fit** (most spare pins), **Budget** (cheapest chip), **Wireless
 | `src/names.js` | Button names and HID keys (LEFT/DOWN/RIGHT/UP first on controllers) |
 | `server.js` | Static files, `POST /api/chat`, `POST /api/solve` |
 | `public/` | Chat, board view, simulator |
+| `docs/architecture/` | Tech flowchart (`build.mjs` writes the SVG and a page) |
 
 ## Limits
 
