@@ -123,15 +123,15 @@ footer{color:var(--ink2);font-size:14px}
 <section class="band"><div class="wrap">
   <h2>Evals check the agent and the board</h2>
   <div class="figs">
-    <div><b>3,121</b><span>boards checked, no LLM</span></div>
-    <div><b>100%</b><span>pass every board check</span></div>
-    <div><b>5 of 5</b><span>planted bugs caught</span></div>
+    <div><b>3,109</b><span>boards checked from 2,030 specs, no LLM</span></div>
+    <div><b>0</b><span>findings (failed checks) on any board</span></div>
+    <div><b>5 of 5</b><span>mutation tests caught (planted bugs)</span></div>
     <div><b>3 of 3</b><span>chat specs exact (smoke run)</span></div>
   </div>
   <div class="two" style="margin-top:24px">
     <div>
       <h3>Board eval</h3>
-      <p>It presses every key, sweeps every sensor and switches every output on boards from 2,000 random specs. Three sources must agree: the copper traced pad by pad, the firmware read as text, and the simulator.</p>
+      <p>It presses every key, sweeps every sensor and switches every output on every design variant the solver makes from 2,030 specs: the 20 chat-eval devices, 10 offline templates and 2,000 random specs. Three sources must agree: the copper traced pad by pad, the firmware read as text, and the simulator.</p>
       <p class="found"><b>It found a real bug on its first run.</b> On boards with an analog mux, the simulator showed "select" instead of the Hall key readings. Fixed, with a test.</p>
     </div>
     <div>
