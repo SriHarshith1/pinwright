@@ -57,8 +57,8 @@ export const SUPPORT = Object.fromEntries([
   part("mux", "Analog mux CD74HC4067", "support", "U",
     ["SIG", "S0", "S1", "S2", "S3", "EN", "VCC", "GND", ...Array.from({ length: 16 }, (_, i) => `C${i}`)], [],
     { footprint: "header_1x24", cost: 1.5, value: "CD74HC4067" }),
-  part("level_shifter", "Level shifter 74AHCT125", "support", "U", ["LV", "HV", "GND", "OUT"], [],
-    { footprint: "header_1x4", cost: 0.8, value: "74AHCT125" }),
+  part("level_shifter", "Level shifter 74AHCT125", "support", "U", ["LV", "HV", "GND", "IN", "OUT"], [],
+    { footprint: "header_1x5", cost: 0.8, value: "74AHCT125" }),
 ].map((p) => [p.id, p]));
 
 const pins = (list, adc = [], pwm = null) =>

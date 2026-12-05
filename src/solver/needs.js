@@ -6,6 +6,11 @@ export function expandParts(spec) {
   const instances = [];
   for (const block of spec.blocks) {
     const prefix = PARTS[block.part].refPrefix;
+    if (PARTS[block.part].perUnitLeds) { // a strip: count = LEDs on one connector
+      next[prefix] ??= 1;
+      instances.push({ ref: `${prefix}${next[prefix]++}`, part: block.part, index: 0, purpose: block.purpose, units: block.count });
+      continue;
+    }
     for (let index = 0; index < block.count; index++) {
       next[prefix] ??= 1;
       instances.push({ ref: `${prefix}${next[prefix]++}`, part: block.part, index, purpose: block.purpose });
