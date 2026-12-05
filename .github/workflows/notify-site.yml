@@ -1,0 +1,22 @@
+# Tells the portfolio site to copy this project's files again (its "Sync project pages" workflow).
+name: Update my site
+
+on:
+  push:
+    branches: [build-v1, main]
+    paths:
+      - "docs/demo/**"
+      - "docs/architecture/**"
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send project-updated to the site repo
+        env:
+          GH_TOKEN: ${{ secrets.SITE_SYNC_TOKEN }}
+        run: |
+          gh api repos/SriHarshith1/sriharshith1.github.io/dispatches \
+            -f event_type=project-updated \
+            -f 'client_payload[project]=pinwright'
